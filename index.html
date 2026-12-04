@@ -4,40 +4,46 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#15803d" />
+    <meta name="theme-color" content="#14532d" />
     <title>Výplety raket</title>
     <link rel="manifest" href="./manifest.json" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
     <style>
         :root {
             --primary: #15803d;
-            --primary-dark: #166534;
-            --bg: #f3f4f6;
+            --primary-dark: #14532d;
+            --primary-soft: #dcfce7;
+            --bg: #f1f5f9;
             --card: #ffffff;
-            --text: #111827;
-            --muted: #6b7280;
-            --border: #e5e7eb;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
             --unpaid-bg: #fee2e2;
             --unpaid-text: #991b1b;
             --dad-bg: #fef3c7;
             --dad-text: #92400e;
             --paid-bg: #dcfce7;
             --paid-text: #166534;
+            --queue-bg: #e0f2fe;
+            --queue-text: #075985;
+            --radius: 16px;
         }
 
         * {
             box-sizing: border-box;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
             margin: 0;
             background: var(--bg);
             color: var(--text);
-            padding-bottom: 40px;
+            padding-bottom: 48px;
         }
 
         header {
-            background: var(--primary);
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
             color: #fff;
             padding: 14px 16px;
             display: flex;
@@ -45,46 +51,82 @@
             align-items: center;
             position: sticky;
             top: 0;
-            z-index: 10;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+            z-index: 20;
+            box-shadow: 0 2px 10px rgba(20, 83, 45, 0.2);
         }
 
         header h1 {
             margin: 0;
             font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
+        .header-actions {
+            display: flex;
+            gap: 6px;
+        }
+
         .icon-btn {
-            background: rgba(255, 255, 255, 0.18);
-            border: none;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             color: #fff;
-            padding: 8px 12px;
-            border-radius: 8px;
+            padding: 7px 11px;
+            border-radius: 10px;
             cursor: pointer;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
+            font-weight: 600;
         }
 
         .container {
             max-width: 640px;
             margin: 0 auto;
-            padding: 14px;
+            padding: 12px 14px;
+        }
+
+        .nav-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+        }
+
+        .nav-tab {
+            border: none;
+            background: transparent;
+            padding: 9px 6px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .nav-tab.active {
+            background: #fff;
+            color: var(--text);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
         }
 
         .card {
             background: var(--card);
-            border-radius: 14px;
+            border-radius: var(--radius);
             padding: 16px;
             margin-bottom: 14px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
             border: 1px solid var(--border);
         }
 
-        .stats {
+        .stats-top {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr 1.35fr;
             gap: 10px;
             margin-bottom: 14px;
         }
@@ -92,22 +134,66 @@
         .stat-box {
             background: var(--card);
             padding: 12px;
-            border-radius: 12px;
+            border-radius: var(--radius);
             border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
             text-align: center;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }
 
         .stat-label {
-            font-size: 0.78rem;
+            font-size: 0.74rem;
             color: var(--muted);
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.04em;
         }
 
         .stat-value {
-            font-size: 1.2rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-top: 3px;
+        }
+
+        .stat-actions {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-dad {
+            padding: 5px 8px;
+            border-radius: 8px;
+            border: 1px solid #fcd34d;
+            background: var(--dad-bg);
+            color: var(--dad-text);
+            font-size: 0.76rem;
             font-weight: 700;
-            margin-top: 4px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-dad-settle {
+            background: var(--paid-bg);
+            color: var(--paid-text);
+            border-color: #86efac;
+        }
+
+        .edit-banner {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .form-grid {
@@ -122,8 +208,8 @@
 
         label {
             display: block;
-            font-size: 0.82rem;
-            font-weight: 600;
+            font-size: 0.78rem;
+            font-weight: 700;
             color: var(--muted);
             margin-bottom: 4px;
         }
@@ -133,8 +219,8 @@
             width: 100%;
             padding: 10px 12px;
             border: 1px solid var(--border);
-            border-radius: 10px;
-            font-size: 1rem;
+            border-radius: 11px;
+            font-size: 0.98rem;
             background: #fff;
             color: var(--text);
         }
@@ -148,15 +234,44 @@
         .hint {
             font-size: 0.78rem;
             color: var(--primary);
+            font-weight: 600;
             margin-top: 4px;
             min-height: 16px;
+        }
+
+        .price-chips {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .price-chip {
+            padding: 5px 9px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .price-chip:active {
+            background: var(--primary-soft);
+            border-color: var(--primary);
         }
 
         .status-group {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
-            margin-top: 4px;
+        }
+
+        .work-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
         }
 
         .status-option input {
@@ -166,13 +281,13 @@
         .status-option span {
             display: block;
             text-align: center;
-            padding: 9px 4px;
-            border-radius: 9px;
+            padding: 8px 4px;
+            border-radius: 10px;
             border: 1px solid var(--border);
-            font-size: 0.85rem;
-            font-weight: 600;
+            font-size: 0.82rem;
+            font-weight: 700;
             cursor: pointer;
-            background: #f9fafb;
+            background: #f8fafc;
             color: var(--muted);
         }
 
@@ -194,17 +309,55 @@
             border-color: #86efac;
         }
 
+        .status-option input:checked+span.st-queue {
+            background: var(--queue-bg);
+            color: var(--queue-text);
+            border-color: #7dd3fc;
+        }
+
+        .status-option input:checked+span.st-done {
+            background: var(--paid-bg);
+            color: var(--paid-text);
+            border-color: #86efac;
+        }
+
+        .advanced-toggle {
+            width: 100%;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .advanced-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 8px;
+        }
+
         .btn-primary {
             width: 100%;
             padding: 12px;
             background: var(--primary);
             color: #fff;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: 1rem;
             font-weight: 700;
             cursor: pointer;
             margin-top: 12px;
+            box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
         }
 
         .btn-primary:disabled {
@@ -216,7 +369,7 @@
             display: flex;
             gap: 6px;
             overflow-x: auto;
-            padding-bottom: 6px;
+            padding-bottom: 4px;
             margin-top: 10px;
         }
 
@@ -225,8 +378,8 @@
             border-radius: 999px;
             border: 1px solid var(--border);
             background: #fff;
-            font-size: 0.85rem;
-            font-weight: 600;
+            font-size: 0.82rem;
+            font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
         }
@@ -237,12 +390,29 @@
             border-color: var(--primary);
         }
 
+        .player-banner {
+            background: #ecfdf5;
+            border: 1px solid #6ee7b7;
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
         .record-item {
             background: var(--card);
-            border-radius: 12px;
+            border-radius: var(--radius);
             padding: 14px;
             margin-bottom: 10px;
             border: 1px solid var(--border);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .record-item.is-queue {
+            border-left: 4px solid #0284c7;
         }
 
         .record-top {
@@ -253,26 +423,64 @@
         }
 
         .record-name {
-            font-weight: 700;
+            font-weight: 800;
             font-size: 1.05rem;
+            color: var(--text);
+            cursor: pointer;
+            text-decoration: underline;
+            text-decoration-color: #cbd5e1;
+            text-underline-offset: 3px;
         }
 
-        .record-date {
-            font-size: 0.82rem;
+        .record-meta {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .work-badge {
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .wb-queue {
+            background: var(--queue-bg);
+            color: var(--queue-text);
+        }
+
+        .wb-done {
+            background: #f1f5f9;
             color: var(--muted);
         }
 
         .record-details {
-            margin: 8px 0;
+            margin: 8px 0 4px;
             font-size: 0.92rem;
-            color: #374151;
+            color: #334155;
+        }
+
+        .record-note {
+            font-size: 0.82rem;
+            color: #475569;
+            background: #f8fafc;
+            padding: 5px 9px;
+            border-radius: 8px;
+            margin-top: 6px;
+            display: inline-block;
         }
 
         .record-bottom {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             margin-top: 10px;
             padding-top: 10px;
             border-top: 1px solid var(--border);
@@ -281,10 +489,10 @@
 
         .status-select {
             width: auto;
-            padding: 6px 10px;
-            font-size: 0.85rem;
+            padding: 6px 9px;
+            font-size: 0.82rem;
             font-weight: 700;
-            border-radius: 8px;
+            border-radius: 9px;
         }
 
         .badge-unpaid {
@@ -304,28 +512,151 @@
 
         .actions {
             display: flex;
-            gap: 6px;
+            gap: 5px;
+            flex-wrap: wrap;
         }
 
         .btn-sm {
-            padding: 6px 10px;
-            border-radius: 8px;
+            padding: 6px 9px;
+            border-radius: 9px;
             border: 1px solid var(--border);
-            background: #f9fafb;
-            font-size: 0.82rem;
-            font-weight: 600;
+            background: #f8fafc;
+            font-size: 0.8rem;
+            font-weight: 700;
             cursor: pointer;
             text-decoration: none;
             color: var(--text);
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 3px;
         }
 
         .btn-wa {
             background: #dcfce7;
             color: #166534;
             border-color: #86efac;
+        }
+
+        .btn-qr {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+        }
+
+        .btn-del {
+            color: #b91c1c;
+        }
+
+        .spool-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.2s;
+        }
+
+        .progress-fill.low {
+            background: #dc2626;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .mini-stat {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 11px;
+        }
+
+        .mini-stat-title {
+            font-size: 0.76rem;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .mini-stat-main {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-top: 3px;
+        }
+
+        .mini-stat-sub {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            margin-top: 8px;
+        }
+
+        .stats-table th,
+        .stats-table td {
+            padding: 8px 6px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        .stats-table th {
+            color: var(--muted);
+            font-size: 0.76rem;
+            text-transform: uppercase;
+        }
+
+        .stats-table td.num,
+        .stats-table th.num {
+            text-align: right;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 60;
+        }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 18px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-card canvas {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
         }
 
         .hidden {
@@ -337,13 +668,15 @@
             bottom: 20px;
             left: 50%;
             transform: translateX(-50%);
-            background: #1f2937;
+            background: #0f172a;
             color: #fff;
             padding: 10px 18px;
             border-radius: 999px;
-            font-size: 0.9rem;
-            z-index: 50;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            font-size: 0.88rem;
+            font-weight: 600;
+            z-index: 80;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+            white-space: nowrap;
         }
     </style>
 </head>
@@ -352,122 +685,319 @@
 
     <header>
         <h1>🎾 Výplety raket</h1>
-        <div>
-            <button class="icon-btn" onclick="loadRecords(true)" title="Obnovit data">↻</button>
+        <div class="header-actions">
+            <button class="icon-btn" onclick="loadData(true)" title="Obnovit data">↻</button>
             <button class="icon-btn" onclick="toggleSettings()" title="Nastavení">⚙️</button>
         </div>
     </header>
 
     <div class="container">
 
-        <!-- Nastavení připojení ke Google Apps Script -->
         <div id="settings-card" class="card hidden">
-            <h3 style="margin-top:0">Připojení ke Google Tabulce</h3>
+            <h3 style="margin-top:0">Nastavení aplikace</h3>
             <div style="margin-bottom:10px">
                 <label>URL Google Apps Scriptu (končí na /exec)</label>
                 <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec" />
             </div>
             <div style="margin-bottom:10px">
-                <label>Tajný PIN (SECRET_TOKEN ze skriptu)</label>
+                <label>Tajný PIN (SECRET_TOKEN)</label>
                 <input type="password" id="cfg-token" placeholder="tenis2026" />
             </div>
-            <button class="btn-primary" onclick="saveSettings()">Uložit a načíst data</button>
+            <div style="margin-bottom:10px">
+                <label>Tvůj bankovní účet pro QR platby (např. 123456789/0800 nebo IBAN)</label>
+                <input type="text" id="cfg-account" placeholder="123456789/0800" />
+            </div>
+            <button class="btn-primary" onclick="saveSettings()">Uložit nastavení</button>
         </div>
 
-        <!-- Rychlý přehled financí -->
-        <div class="stats">
-            <div class="stat-box">
-                <div class="stat-label">Nezaplaceno</div>
-                <div class="stat-value" style="color:#991b1b" id="stat-unpaid">0 Kč</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-label">Peníze u táty</div>
-                <div class="stat-value" style="color:#92400e" id="stat-dad">0 Kč</div>
-            </div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('records', this)">🎾 Záznamy</button>
+            <button class="nav-tab" onclick="switchTab('spools', this)">🧵 Cívky <span
+                    id="spools-badge"></span></button>
+            <button class="nav-tab" onclick="switchTab('stats', this)">📊 Statistiky</button>
         </div>
 
-        <!-- Formulář nového záznamu -->
-        <div class="card">
-            <form id="add-form" onsubmit="handleAdd(event)">
-                <div class="form-grid">
-                    <div class="full">
-                        <label for="f-name">Jméno hráče</label>
-                        <input type="text" id="f-name" list="players-list" required autocomplete="off"
-                            placeholder="Začni psát jméno..." oninput="autoFillPlayer()" />
-                        <datalist id="players-list"></datalist>
-                        <div class="hint" id="autofill-hint"></div>
-                    </div>
+        <!-- ZÁLOŽKA 1: ZÁZNAMY -->
+        <div id="tab-records">
 
+            <div class="stats-top">
+                <div class="stat-box">
                     <div>
-                        <label for="f-string">Typ výpletu</label>
-                        <input type="text" id="f-string" list="strings-list" required placeholder="např. RPM Blast" />
-                        <datalist id="strings-list"></datalist>
+                        <div class="stat-label">Nezaplaceno</div>
+                        <div class="stat-value" style="color:#991b1b" id="stat-unpaid">0 Kč</div>
                     </div>
-
+                </div>
+                <div class="stat-box">
                     <div>
-                        <label for="f-tension">Napětí (kg)</label>
-                        <input type="text" id="f-tension" list="tensions-list" required placeholder="např. 25/24" />
-                        <datalist id="tensions-list"></datalist>
+                        <div class="stat-label">Peníze u táty</div>
+                        <div class="stat-value" style="color:#92400e" id="stat-dad">0 Kč</div>
                     </div>
-
-                    <div>
-                        <label for="f-price">Cena (Kč)</label>
-                        <input type="number" id="f-price" inputmode="numeric" required placeholder="450" />
+                    <div class="stat-actions">
+                        <button class="btn-dad" onclick="copyDadSummary()" title="Zkopírovat výpis">📋 Výpis</button>
+                        <a class="btn-dad" id="dad-wa-link" href="#" target="_blank" rel="noopener"
+                            onclick="return openDadWhatsApp(event)">💬 WA</a>
+                        <button class="btn-dad btn-dad-settle" onclick="settleDadRecords()"
+                            title="Označit vše u táty jako zaplacené">✅ Vyrovnáno</button>
                     </div>
+                </div>
+            </div>
 
-                    <div>
-                        <label for="f-date">Datum</label>
-                        <input type="date" id="f-date" required />
-                    </div>
+            <div class="card" id="form-card">
+                <div id="edit-banner" class="edit-banner hidden">
+                    <span>✏️ Upravuješ uložený záznam</span>
+                    <button type="button" class="btn-sm" onclick="cancelEdit()">Zrušit</button>
+                </div>
 
-                    <div class="full">
-                        <label>Stav platby</label>
-                        <div class="status-group">
-                            <label class="status-option">
-                                <input type="radio" name="f-status" value="Nezaplaceno" checked />
-                                <span class="st-unpaid">Nezaplaceno</span>
-                            </label>
-                            <label class="status-option">
-                                <input type="radio" name="f-status" value="U táty" />
-                                <span class="st-dad">U táty</span>
-                            </label>
-                            <label class="status-option">
-                                <input type="radio" name="f-status" value="Zaplaceno" />
-                                <span class="st-paid">Zaplaceno</span>
-                            </label>
+                <form id="record-form" onsubmit="handleSaveRecord(event)">
+                    <div class="form-grid">
+                        <div class="full">
+                            <label for="f-name">Jméno hráče</label>
+                            <input type="text" id="f-name" list="players-list" required autocomplete="off"
+                                placeholder="Začni psát jméno..." oninput="autoFillPlayer()" />
+                            <datalist id="players-list"></datalist>
+                            <div class="hint" id="autofill-hint"></div>
                         </div>
+
+                        <div>
+                            <label for="f-string">Typ výpletu</label>
+                            <input type="text" id="f-string" list="strings-list" required
+                                placeholder="např. RPM Blast" />
+                            <datalist id="strings-list"></datalist>
+                        </div>
+
+                        <div>
+                            <label for="f-tension">Napětí (kg)</label>
+                            <input type="text" id="f-tension" list="tensions-list" required placeholder="např. 25/24" />
+                            <datalist id="tensions-list"></datalist>
+                        </div>
+
+                        <div class="full">
+                            <label for="f-price">Cena (Kč)</label>
+                            <div class="price-chips">
+                                <button type="button" class="price-chip" onclick="setQuickPrice(250)">250 Kč
+                                    (práce)</button>
+                                <button type="button" class="price-chip" onclick="setQuickPrice(350)">350 Kč
+                                    (výplet)</button>
+                                <button type="button" class="price-chip" onclick="addGripPrice()">+50 Kč
+                                    omotávka</button>
+                            </div>
+                            <div class="form-grid">
+                                <input type="number" id="f-price" inputmode="numeric" required placeholder="350" />
+                                <input type="date" id="f-date" required />
+                            </div>
+                        </div>
+
+                        <div class="full">
+                            <label>Stav platby</label>
+                            <div class="status-group">
+                                <label class="status-option">
+                                    <input type="radio" name="f-status" value="Nezaplaceno" checked />
+                                    <span class="st-unpaid">Nezaplaceno</span>
+                                </label>
+                                <label class="status-option">
+                                    <input type="radio" name="f-status" value="U táty" />
+                                    <span class="st-dad">U táty</span>
+                                </label>
+                                <label class="status-option">
+                                    <input type="radio" name="f-status" value="Zaplaceno" />
+                                    <span class="st-paid">Zaplaceno</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="full">
+                            <label>Stav rakety</label>
+                            <div class="work-group">
+                                <label class="status-option">
+                                    <input type="radio" name="f-work" value="K vypletení" />
+                                    <span class="st-queue">⏳ K vypletení</span>
+                                </label>
+                                <label class="status-option">
+                                    <input type="radio" name="f-work" value="Hotovo" checked />
+                                    <span class="st-done">✅ Hotovo</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="advanced-toggle" onclick="toggleAdvancedForm()">
+                        <span id="adv-summary">🧵 Odečet z 200m cívky & Poznámka</span>
+                        <span id="adv-arrow">▼</span>
+                    </button>
+
+                    <div id="advanced-box" class="advanced-box hidden">
+                        <div style="margin-bottom:10px">
+                            <label for="f-spool-mode">Spotřeba z vlastních 200m cívek</label>
+                            <select id="f-spool-mode" onchange="updateSpoolSelectors()">
+                                <option value="none">Vlastní výplet hráče (neodečítat nic)</option>
+                                <option value="full">Celá raketa z jedné cívky (-12 m)</option>
+                                <option value="hybrid">Hybrid (-6 m dlouhé + -6 m krátké)</option>
+                            </select>
+                        </div>
+
+                        <div id="spool1-wrap" class="hidden" style="margin-bottom:10px">
+                            <label id="spool1-label" for="f-spool1">Cívka (-12 m)</label>
+                            <select id="f-spool1"></select>
+                        </div>
+
+                        <div id="spool2-wrap" class="hidden" style="margin-bottom:10px">
+                            <label for="f-spool2">Cívka krátké struny (-6 m)</label>
+                            <select id="f-spool2"></select>
+                        </div>
+
+                        <div>
+                            <label for="f-note">Poznámka k raketě (nepovinné)</label>
+                            <input type="text" id="f-note" placeholder="např. černý omot, prasklý u krčku..." />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="submit-btn">Uložit záznam</button>
+                </form>
+            </div>
+
+            <div id="player-banner" class="player-banner hidden">
+                <div>
+                    <div style="font-weight:800;color:#065f46" id="pb-title"></div>
+                    <div style="font-size:0.8rem;color:#047857" id="pb-sub"></div>
+                </div>
+                <button class="btn-sm" onclick="clearPlayerFilter()">✕ Zrušit</button>
+            </div>
+
+            <div class="card" style="padding-bottom:10px">
+                <input type="search" id="search-input" placeholder="🔍 Hledat hráče, výplet nebo poznámku..."
+                    oninput="renderRecords()" />
+                <div class="filters">
+                    <button class="filter-pill active" onclick="setFilter('Vše', this)">Vše</button>
+                    <button class="filter-pill" onclick="setFilter('K vypletení', this)">⏳ K vypletení <span
+                            id="queue-count"></span></button>
+                    <button class="filter-pill" onclick="setFilter('Nezaplaceno', this)">Nezaplaceno</button>
+                    <button class="filter-pill" onclick="setFilter('U táty', this)">U táty</button>
+                    <button class="filter-pill" onclick="setFilter('Zaplaceno', this)">Zaplaceno</button>
+                </div>
+            </div>
+
+            <div id="records-list"></div>
+        </div>
+
+        <!-- ZÁLOŽKA 2: CÍVKY (200m) -->
+        <div id="tab-spools" class="hidden">
+            <div class="card">
+                <h3 style="margin-top:0">Přidat novou cívku (roli)</h3>
+                <form onsubmit="handleAddSpool(event)">
+                    <div class="form-grid">
+                        <div class="full">
+                            <label for="sp-name">Název výpletu na cívce</label>
+                            <input type="text" id="sp-name" required placeholder="např. Babolat RPM Blast 1.25" />
+                        </div>
+                        <div>
+                            <label for="sp-meters">Délka cívky (m)</label>
+                            <input type="number" id="sp-meters" value="200" required />
+                        </div>
+                        <div>
+                            <label for="sp-price">Nákupní cena cívky (Kč)</label>
+                            <input type="number" id="sp-price" placeholder="2400" />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="sp-submit-btn">Přidat cívku</button>
+                </form>
+            </div>
+
+            <div id="spools-list"></div>
+        </div>
+
+        <!-- ZÁLOŽKA 3: STATISTIKY -->
+        <div id="tab-stats" class="hidden">
+            <div class="card">
+                <div class="form-grid">
+                    <div>
+                        <label for="stat-year">Rok</label>
+                        <select id="stat-year" onchange="renderDetailedStats()"></select>
+                    </div>
+                    <div>
+                        <label for="stat-month">Měsíc</label>
+                        <select id="stat-month" onchange="renderDetailedStats()">
+                            <option value="01">Leden</option>
+                            <option value="02">Únor</option>
+                            <option value="03">Březen</option>
+                            <option value="04">Duben</option>
+                            <option value="05">Květen</option>
+                            <option value="06">Červen</option>
+                            <option value="07">Červenec</option>
+                            <option value="08">Srpen</option>
+                            <option value="09">Září</option>
+                            <option value="10">Říjen</option>
+                            <option value="11">Listopad</option>
+                            <option value="12">Prosinec</option>
+                        </select>
                     </div>
                 </div>
 
-                <button type="submit" class="btn-primary" id="submit-btn">Uložit záznam</button>
-            </form>
-        </div>
+                <div class="stats-grid">
+                    <div class="mini-stat">
+                        <div class="mini-stat-title" id="ms-month-label">Vybraný měsíc</div>
+                        <div class="mini-stat-main" style="color:var(--primary-dark)" id="ms-month-money">0 Kč</div>
+                        <div class="mini-stat-sub" id="ms-month-sub">0 raket • zisk 0 Kč</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="mini-stat-title" id="ms-year-label">Celý rok</div>
+                        <div class="mini-stat-main" style="color:var(--primary-dark)" id="ms-year-money">0 Kč</div>
+                        <div class="mini-stat-sub" id="ms-year-sub">0 raket • zisk 0 Kč</div>
+                    </div>
+                </div>
 
-        <!-- Hledání a filtry -->
-        <div class="card" style="padding-bottom:10px">
-            <input type="search" id="search-input" placeholder="🔍 Hledat hráče nebo výplet..."
-                oninput="renderRecords()" />
-            <div class="filters">
-                <button class="filter-pill active" onclick="setFilter('Vše', this)">Vše</button>
-                <button class="filter-pill" onclick="setFilter('Nezaplaceno', this)">Nezaplaceno</button>
-                <button class="filter-pill" onclick="setFilter('U táty', this)">U táty</button>
-                <button class="filter-pill" onclick="setFilter('Zaplaceno', this)">Zaplaceno</button>
+                <div id="ms-extra" style="font-size:0.82rem;color:var(--muted);margin-bottom:8px"></div>
+
+                <table class="stats-table">
+                    <thead>
+                        <tr>
+                            <th>Měsíc</th>
+                            <th class="num">Raket</th>
+                            <th class="num">Obrat</th>
+                            <th class="num">Čistý zisk</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stats-months-body"></tbody>
+                </table>
             </div>
         </div>
 
-        <!-- Seznam záznamů -->
-        <div id="records-list"></div>
+    </div>
 
+    <!-- Modální okno QR Platby -->
+    <div id="qr-modal" class="modal-backdrop hidden" onclick="closeQrModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <strong style="font-size:1.05rem">📱 QR Platba</strong>
+                <button class="btn-sm" onclick="closeQrModal()">✕</button>
+            </div>
+            <canvas id="qr-canvas" width="320" height="410"></canvas>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+                <button class="btn-primary" style="margin-top:0;grid-column:1 / -1" onclick="shareQrImage()">📤 Poslat
+                    QR (WhatsApp / Sdílet)</button>
+                <button class="btn-sm" style="justify-content:center;padding:10px" onclick="downloadQrImage()">📥 Uložit
+                    obrázek</button>
+                <button class="btn-sm" style="justify-content:center;padding:10px" onclick="copyQrText()">📋 Zkopírovat
+                    údaje</button>
+            </div>
+        </div>
     </div>
 
     <div id="toast" class="toast hidden"></div>
 
     <script>
         let records = JSON.parse(localStorage.getItem("vyplety_cache") || "[]");
+        let spools = JSON.parse(localStorage.getItem("vyplety_spools") || "[]");
         let currentFilter = "Vše";
+        let selectedPlayer = "";
+        let editingId = null;
+        let activeQrRecord = null;
 
-        // Inicializace
-        document.getElementById("f-date").value = new Date().toISOString().split("T")[0];
+        const MONTH_NAMES = ["Leden", "Únor", "Březen", "Duben", "Květen", "Červen", "Červenec", "Srpen", "Září", "Říjen", "Listopad", "Prosinec"];
+
+        const now = new Date();
+        document.getElementById("f-date").value = now.toISOString().split("T")[0];
+        document.getElementById("stat-month").value = String(now.getMonth() + 1).padStart(2, "0");
+
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("./sw.js").catch(() => { });
         }
@@ -475,7 +1005,8 @@
         function getConfig() {
             return {
                 url: localStorage.getItem("vyplety_url") || "",
-                token: localStorage.getItem("vyplety_token") || ""
+                token: localStorage.getItem("vyplety_token") || "",
+                account: localStorage.getItem("vyplety_account") || ""
             };
         }
 
@@ -484,17 +1015,35 @@
             const cfg = getConfig();
             document.getElementById("cfg-url").value = cfg.url;
             document.getElementById("cfg-token").value = cfg.token;
+            document.getElementById("cfg-account").value = cfg.account;
             card.classList.toggle("hidden");
         }
 
         function saveSettings() {
             const url = document.getElementById("cfg-url").value.trim();
             const token = document.getElementById("cfg-token").value.trim();
+            const account = document.getElementById("cfg-account").value.trim();
             if (!url || !token) return showToast("Vyplň URL i PIN.");
             localStorage.setItem("vyplety_url", url);
             localStorage.setItem("vyplety_token", token);
+            localStorage.setItem("vyplety_account", account);
             document.getElementById("settings-card").classList.add("hidden");
-            loadRecords(true);
+            loadData(true);
+        }
+
+        function switchTab(tabName, btn) {
+            document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById("tab-records").classList.toggle("hidden", tabName !== "records");
+            document.getElementById("tab-spools").classList.toggle("hidden", tabName !== "spools");
+            document.getElementById("tab-stats").classList.toggle("hidden", tabName !== "stats");
+            if (tabName === "stats") {
+                populateYears();
+                renderDetailedStats();
+            }
+            if (tabName === "spools") {
+                renderSpools();
+            }
         }
 
         function showToast(msg) {
@@ -502,11 +1051,81 @@
             t.textContent = msg;
             t.classList.remove("hidden");
             clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2600);
+            window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2700);
         }
 
-        // Chytré předvyplnění posledního nastavení hráče
+        function copyToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+        }
+
+        function setQuickPrice(amount) {
+            document.getElementById("f-price").value = amount;
+        }
+
+        function addGripPrice() {
+            const priceEl = document.getElementById("f-price");
+            priceEl.value = (Number(priceEl.value) || 0) + 50;
+            const noteEl = document.getElementById("f-note");
+            if (!noteEl.value.toLowerCase().includes("omot")) {
+                noteEl.value = noteEl.value ? `${noteEl.value}, omotávka` : "omotávka";
+            }
+            showToast("+50 Kč za omotávku přičteno");
+        }
+
+        function toggleAdvancedForm(forceOpen = null) {
+            const box = document.getElementById("advanced-box");
+            const arrow = document.getElementById("adv-arrow");
+            const shouldOpen = forceOpen !== null ? forceOpen : box.classList.contains("hidden");
+            box.classList.toggle("hidden", !shouldOpen);
+            arrow.textContent = shouldOpen ? "▲" : "▼";
+        }
+
+        function updateSpoolSelectors() {
+            const mode = document.getElementById("f-spool-mode").value;
+            const w1 = document.getElementById("spool1-wrap");
+            const w2 = document.getElementById("spool2-wrap");
+            const l1 = document.getElementById("spool1-label");
+
+            if (mode === "none") {
+                w1.classList.add("hidden");
+                w2.classList.add("hidden");
+            } else if (mode === "full") {
+                w1.classList.remove("hidden");
+                w2.classList.add("hidden");
+                l1.textContent = "Cívka (-12 m)";
+            } else {
+                w1.classList.remove("hidden");
+                w2.classList.remove("hidden");
+                l1.textContent = "Cívka dlouhé struny (-6 m)";
+            }
+        }
+
+        function populateSpoolDropdowns() {
+            const activeSpools = spools.filter(s => s.active && s.remainingMeters > 0);
+            const opts = `<option value="">-- nevybráno (vlastní) --</option>` +
+                activeSpools.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${s.remainingMeters} m)</option>`).join("");
+            document.getElementById("f-spool1").innerHTML = opts;
+            document.getElementById("f-spool2").innerHTML = opts;
+
+            const lowCount = activeSpools.filter(s => s.remainingMeters <= 18).length;
+            document.getElementById("spools-badge").textContent = lowCount > 0 ? `(${lowCount}!)` : "";
+        }
+
         function autoFillPlayer() {
+            if (editingId) return;
             const val = document.getElementById("f-name").value.trim().toLowerCase();
             const hint = document.getElementById("autofill-hint");
             if (!val) { hint.textContent = ""; return; }
@@ -516,10 +1135,593 @@
                 document.getElementById("f-string").value = match.stringType;
                 document.getElementById("f-tension").value = match.tension;
                 document.getElementById("f-price").value = match.price;
-                hint.textContent = `✓ Předvyplněno podle posledního záznamu (${formatDate(match.date)})`;
+
+                const diffDays = daysBetween(match.date, new Date().toISOString().split("T")[0]);
+                const daysText = diffDays === 0 ? "dnes" : (diffDays === 1 ? "včera" : `před ${diffDays} dny`);
+                hint.textContent = `✓ Naposledy ${daysText} (${match.stringType}, ${match.tension} kg)`;
+
+                if (match.spool1Id || match.spool2Id) {
+                    if (match.meters2 > 0 || (match.spool1Id && match.meters1 === 6)) {
+                        document.getElementById("f-spool-mode").value = "hybrid";
+                    } else {
+                        document.getElementById("f-spool-mode").value = "full";
+                    }
+                    updateSpoolSelectors();
+                    document.getElementById("f-spool1").value = match.spool1Id || "";
+                    document.getElementById("f-spool2").value = match.spool2Id || "";
+                }
             } else {
                 hint.textContent = "";
             }
+        }
+
+        function daysBetween(iso1, iso2) {
+            if (!iso1 || !iso2) return 0;
+            const d1 = new Date(iso1 + "T00:00:00");
+            const d2 = new Date(iso2 + "T00:00:00");
+            return Math.max(0, Math.round((d2 - d1) / 86400000));
+        }
+
+        function buildDadSummary() {
+            const dadRecords = records.filter(r => r.status === "U táty");
+            if (dadRecords.length === 0) return null;
+            const total = dadRecords.reduce((s, r) => s + Number(r.price || 0), 0);
+            const lines = dadRecords.map(r => `- ${r.name} (${formatShortDate(r.date)}): ${r.price} Kč`);
+            return `Ahoj tati, tady je přehled vypletených raket u tebe:\n${lines.join("\n")}\n\nCelkem: ${total} Kč`;
+        }
+
+        function copyDadSummary() {
+            const text = buildDadSummary();
+            if (!text) return showToast("U táty teď nejsou žádné rakety.");
+            copyToClipboard(text);
+            showToast("Výpis pro tátu zkopírován ✓");
+        }
+
+        function openDadWhatsApp(e) {
+            const text = buildDadSummary();
+            if (!text) {
+                e.preventDefault();
+                showToast("U táty teď nejsou žádné rakety.");
+                return false;
+            }
+            document.getElementById("dad-wa-link").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            return true;
+        }
+
+        async function settleDadRecords() {
+            const dadRecords = records.filter(r => r.status === "U táty");
+            if (dadRecords.length === 0) return showToast("U táty teď nejsou žádné rakety.");
+            const total = dadRecords.reduce((s, r) => s + Number(r.price || 0), 0);
+            if (!confirm(`Označit všech ${dadRecords.length} raket u táty (celkem ${total} Kč) jako Zaplaceno?`)) return;
+
+            const cfg = getConfig();
+            dadRecords.forEach(r => r.status = "Zaplaceno");
+            saveCache();
+            refreshAllViews();
+            showToast("Vyrovnáno ✓");
+
+            try {
+                await apiPost({ token: cfg.token, action: "settleDad" });
+            } catch (err) {
+                showToast("Chyba synchronizace s tabulkou");
+                loadData(false);
+            }
+        }
+
+        function saveCache() {
+            localStorage.setItem("vyplety_cache", JSON.stringify(records));
+            localStorage.setItem("vyplety_spools", JSON.stringify(spools));
+        }
+
+        async function apiPost(payload) {
+            const cfg = getConfig();
+            const res = await fetch(cfg.url, {
+                method: "POST",
+                redirect: "follow",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload)
+            });
+            return await res.json();
+        }
+
+        async function loadData(notify = false) {
+            const cfg = getConfig();
+            if (!cfg.url || !cfg.token) {
+                document.getElementById("settings-card").classList.remove("hidden");
+                return;
+            }
+            try {
+                const res = await fetch(`${cfg.url}?token=${encodeURIComponent(cfg.token)}`, { redirect: "follow" });
+                const data = await res.json();
+                if (data.status === "ok") {
+                    records = data.records || [];
+                    spools = data.spools || [];
+                    saveCache();
+                    refreshAllViews();
+                    if (notify) showToast("Data aktualizována ✓");
+                } else {
+                    showToast(data.message || "Chyba načítání");
+                }
+            } catch (err) {
+                showToast("Offline režim (uložená data)");
+            }
+        }
+
+        function refreshAllViews() {
+            updateDatalists();
+            populateSpoolDropdowns();
+            updateTopStats();
+            renderRecords();
+            renderSpools();
+            if (!document.getElementById("tab-stats").classList.contains("hidden")) {
+                populateYears();
+                renderDetailedStats();
+            }
+        }
+
+        async function handleSaveRecord(e) {
+            e.preventDefault();
+            const cfg = getConfig();
+            if (!cfg.url || !cfg.token) return toggleSettings();
+
+            const btn = document.getElementById("submit-btn");
+            btn.disabled = true;
+            btn.textContent = "Ukládám...";
+
+            const mode = document.getElementById("f-spool-mode").value;
+            let spool1Id = "", meters1 = 0, spool2Id = "", meters2 = 0;
+
+            if (mode === "full") {
+                spool1Id = document.getElementById("f-spool1").value;
+                meters1 = spool1Id ? 12 : 0;
+            } else if (mode === "hybrid") {
+                spool1Id = document.getElementById("f-spool1").value;
+                meters1 = spool1Id ? 6 : 0;
+                spool2Id = document.getElementById("f-spool2").value;
+                meters2 = spool2Id ? 6 : 0;
+            }
+
+            const payload = {
+                token: cfg.token,
+                action: editingId ? "update" : "add",
+                id: editingId,
+                name: document.getElementById("f-name").value.trim(),
+                stringType: document.getElementById("f-string").value.trim(),
+                tension: document.getElementById("f-tension").value.trim(),
+                price: Number(document.getElementById("f-price").value),
+                date: document.getElementById("f-date").value,
+                status: document.querySelector('input[name="f-status"]:checked').value,
+                workStatus: document.querySelector('input[name="f-work"]:checked').value,
+                note: document.getElementById("f-note").value.trim(),
+                spool1Id, meters1, spool2Id, meters2
+            };
+
+            try {
+                const data = await apiPost(payload);
+                if (data.status === "ok") {
+                    resetForm();
+                    await loadData(false);
+                    showToast(payload.action === "update" ? "Záznam upraven ✓" : "Uloženo ✓");
+                } else {
+                    showToast(data.message || "Chyba při ukládání");
+                }
+            } catch (err) {
+                showToast("Chyba spojení se serverem");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = editingId ? "Uložit změny" : "Uložit záznam";
+            }
+        }
+
+        function startEditRecord(id) {
+            const r = records.find(x => x.id === id);
+            if (!r) return;
+            editingId = id;
+
+            document.getElementById("edit-banner").classList.remove("hidden");
+            document.getElementById("submit-btn").textContent = "Uložit změny";
+            document.getElementById("autofill-hint").textContent = "";
+
+            document.getElementById("f-name").value = r.name;
+            document.getElementById("f-string").value = r.stringType;
+            document.getElementById("f-tension").value = r.tension;
+            document.getElementById("f-price").value = r.price;
+            document.getElementById("f-date").value = r.date;
+            document.getElementById("f-note").value = r.note || "";
+
+            document.querySelectorAll('input[name="f-status"]').forEach(el => el.checked = (el.value === r.status));
+            document.querySelectorAll('input[name="f-work"]').forEach(el => el.checked = (el.value === (r.workStatus || "Hotovo")));
+
+            if (r.meters2 > 0 || (r.spool1Id && r.meters1 === 6)) {
+                document.getElementById("f-spool-mode").value = "hybrid";
+            } else if (r.spool1Id) {
+                document.getElementById("f-spool-mode").value = "full";
+            } else {
+                document.getElementById("f-spool-mode").value = "none";
+            }
+            updateSpoolSelectors();
+            document.getElementById("f-spool1").value = r.spool1Id || "";
+            document.getElementById("f-spool2").value = r.spool2Id || "";
+
+            if (r.note || r.spool1Id || r.spool2Id) toggleAdvancedForm(true);
+            document.getElementById("form-card").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function duplicateRecord(id) {
+            const r = records.find(x => x.id === id);
+            if (!r) return;
+            cancelEdit();
+            document.getElementById("f-name").value = r.name;
+            document.getElementById("f-string").value = r.stringType;
+            document.getElementById("f-tension").value = r.tension;
+            document.getElementById("f-price").value = r.price;
+            document.getElementById("f-note").value = r.note || "";
+            document.getElementById("f-date").value = new Date().toISOString().split("T")[0];
+
+            if (r.meters2 > 0 || (r.spool1Id && r.meters1 === 6)) {
+                document.getElementById("f-spool-mode").value = "hybrid";
+            } else if (r.spool1Id) {
+                document.getElementById("f-spool-mode").value = "full";
+            } else {
+                document.getElementById("f-spool-mode").value = "none";
+            }
+            updateSpoolSelectors();
+            document.getElementById("f-spool1").value = r.spool1Id || "";
+            document.getElementById("f-spool2").value = r.spool2Id || "";
+
+            document.getElementById("form-card").scrollIntoView({ behavior: "smooth" });
+            showToast("Předvyplněno podle záznamu — stačí uložit");
+        }
+
+        function cancelEdit() {
+            resetForm();
+        }
+
+        function resetForm() {
+            editingId = null;
+            document.getElementById("edit-banner").classList.add("hidden");
+            document.getElementById("submit-btn").textContent = "Uložit záznam";
+            document.getElementById("record-form").reset();
+            document.getElementById("f-date").value = new Date().toISOString().split("T")[0];
+            document.getElementById("autofill-hint").textContent = "";
+            document.getElementById("f-spool-mode").value = "none";
+            updateSpoolSelectors();
+            toggleAdvancedForm(false);
+        }
+
+        async function deleteRecord(id) {
+            const r = records.find(x => x.id === id);
+            if (!r) return;
+            if (!confirm(`Opravdu smazat záznam: ${r.name} (${r.stringType}, ${r.price} Kč)?`)) return;
+
+            const cfg = getConfig();
+            records = records.filter(x => x.id !== id);
+            saveCache();
+            refreshAllViews();
+            showToast("Záznam smazán");
+
+            try {
+                await apiPost({ token: cfg.token, action: "delete", id });
+                await loadData(false);
+            } catch (err) {
+                showToast("Chyba při mazání");
+            }
+        }
+
+        async function changePaymentStatus(id, newStatus) {
+            const cfg = getConfig();
+            const rec = records.find(r => r.id === id);
+            if (!rec) return;
+            rec.status = newStatus;
+            saveCache();
+            updateTopStats();
+            renderRecords();
+
+            try {
+                await apiPost({ token: cfg.token, action: "updateStatus", id, status: newStatus });
+                showToast(`Platba: ${newStatus}`);
+            } catch (err) {
+                showToast("Chyba aktualizace platby");
+            }
+        }
+
+        async function toggleWorkStatus(id) {
+            const cfg = getConfig();
+            const rec = records.find(r => r.id === id);
+            if (!rec) return;
+            const next = (rec.workStatus === "K vypletení") ? "Hotovo" : "K vypletení";
+            rec.workStatus = next;
+            saveCache();
+            renderRecords();
+
+            try {
+                await apiPost({ token: cfg.token, action: "toggleWorkStatus", id, workStatus: next });
+                showToast(next === "Hotovo" ? "✅ Označeno jako hotové" : "⏳ Přesunuto k vypletení");
+            } catch (err) {
+                showToast("Chyba změny stavu");
+            }
+        }
+
+        async function handleAddSpool(e) {
+            e.preventDefault();
+            const cfg = getConfig();
+            const btn = document.getElementById("sp-submit-btn");
+            btn.disabled = true;
+
+            const payload = {
+                token: cfg.token,
+                action: "addSpool",
+                name: document.getElementById("sp-name").value.trim(),
+                totalMeters: Number(document.getElementById("sp-meters").value) || 200,
+                purchasePrice: Number(document.getElementById("sp-price").value) || 0
+            };
+
+            try {
+                const data = await apiPost(payload);
+                if (data.status === "ok") {
+                    document.getElementById("sp-name").value = "";
+                    document.getElementById("sp-price").value = "";
+                    await loadData(false);
+                    showToast("Cívka přidána ✓");
+                }
+            } catch (err) {
+                showToast("Chyba přidání cívky");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function editSpoolMeters(id) {
+            const s = spools.find(x => x.id === id);
+            if (!s) return;
+            const val = prompt(`Zbývající metry na cívce "${s.name}":`, s.remainingMeters);
+            if (val === null) return;
+            const num = Math.max(0, Number(val) || 0);
+            s.remainingMeters = num;
+            saveCache();
+            refreshAllViews();
+
+            const cfg = getConfig();
+            await apiPost({
+                token: cfg.token,
+                action: "updateSpool",
+                id: s.id,
+                name: s.name,
+                totalMeters: s.totalMeters,
+                remainingMeters: num,
+                purchasePrice: s.purchasePrice,
+                active: s.active
+            });
+            showToast("Metry upraveny ✓");
+        }
+
+        async function deleteSpool(id) {
+            const s = spools.find(x => x.id === id);
+            if (!s || !confirm(`Smazat cívku "${s.name}"?`)) return;
+            const cfg = getConfig();
+            spools = spools.filter(x => x.id !== id);
+            saveCache();
+            refreshAllViews();
+            await apiPost({ token: cfg.token, action: "deleteSpool", id });
+            showToast("Cívka smazána");
+        }
+
+        function renderSpools() {
+            const el = document.getElementById("spools-list");
+            if (spools.length === 0) {
+                el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px">Zatím nemáš přidanou žádnou 200m cívku.</div>`;
+                return;
+            }
+            el.innerHTML = spools.map(s => {
+                const pct = Math.min(100, Math.round((s.remainingMeters / (s.totalMeters || 200)) * 100));
+                const fullLeft = Math.floor(s.remainingMeters / 12);
+                const halfLeft = Math.floor(s.remainingMeters / 6);
+                const isLow = s.remainingMeters <= 18;
+                const costPerHalf = s.purchasePrice && s.totalMeters ? Math.round((s.purchasePrice / s.totalMeters) * 6) : 0;
+
+                return `
+        <div class="spool-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>🧵 ${esc(s.name)}</strong>
+            <span style="font-weight:800;color:${isLow ? '#dc2626' : 'var(--primary-dark)'}">
+              ${s.remainingMeters} / ${s.totalMeters} m
+            </span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${isLow ? 'low' : ''}" style="width:${pct}%"></div>
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+            <span>Zbývá cca <strong>${fullLeft} celých</strong> (nebo ${halfLeft} půlek)</span>
+            ${costPerHalf ? `<span>Náklad: ${costPerHalf} Kč / půlka</span>` : ""}
+          </div>
+          <div style="display:flex;gap:6px;margin-top:10px;justify-content:flex-end">
+            <button class="btn-sm" onclick="editSpoolMeters('${esc(s.id)}')">✏️ Upravit metry</button>
+            <button class="btn-sm btn-del" onclick="deleteSpool('${esc(s.id)}')">🗑️</button>
+          </div>
+        </div>
+      `;
+            }).join("");
+        }
+
+        function czechAccountToIban(input) {
+            const clean = input.replace(/\s+/g, "").toUpperCase();
+            if (/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(clean)) return clean;
+
+            const match = clean.match(/^(?:(\d{1,6})-)?(\d{1,10})\/(\d{4})$/);
+            if (!match) return null;
+
+            const prefix = (match[1] || "").padStart(6, "0");
+            const number = match[2].padStart(10, "0");
+            const bank = match[3];
+            const bban = bank + prefix + number;
+            const numeric = BigInt(bban + "123500");
+            const check = String(98n - (numeric % 97n)).padStart(2, "0");
+            return `CZ${check}${bban}`;
+        }
+
+        function stripDiacritics(str) {
+            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        function openQrModal(id) {
+            const cfg = getConfig();
+            if (!cfg.account) {
+                toggleSettings();
+                return showToast("Nejprve v nastavení zadej svůj bankovní účet.");
+            }
+            const iban = czechAccountToIban(cfg.account);
+            if (!iban) {
+                toggleSettings();
+                return showToast("Neplatný formát účtu (použij např. 123456789/0800).");
+            }
+
+            const r = records.find(x => x.id === id);
+            if (!r) return;
+            activeQrRecord = r;
+
+            const msg = stripDiacritics(`Vyplet ${r.name}`).slice(0, 60);
+            const amount = Number(r.price).toFixed(2);
+            const spayd = `SPD*1.0*ACC:${iban}*AM:${amount}*CC:CZK*MSG:${msg}*`;
+
+            const qrTemp = new QRious({ value: spayd, size: 240, level: "M" });
+            const canvas = document.getElementById("qr-canvas");
+            const ctx = canvas.getContext("2d");
+
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#14532d";
+            ctx.fillRect(0, 0, canvas.width, 46);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 17px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("QR Platba • Výplet rakety", canvas.width / 2, 29);
+
+            ctx.drawImage(qrTemp.canvas, (canvas.width - 240) / 2, 60);
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 22px sans-serif";
+            ctx.fillText(`${r.price} Kč`, canvas.width / 2, 332);
+
+            ctx.fillStyle = "#475569";
+            ctx.font = "14px sans-serif";
+            ctx.fillText(`${r.name} (${r.stringType})`, canvas.width / 2, 358);
+            ctx.font = "12px sans-serif";
+            ctx.fillText(`Účet: ${cfg.account}`, canvas.width / 2, 382);
+
+            document.getElementById("qr-modal").classList.remove("hidden");
+        }
+
+        function closeQrModal(e) {
+            if (!e || e.target.id === "qr-modal") {
+                document.getElementById("qr-modal").classList.add("hidden");
+            }
+        }
+
+        async function shareQrImage() {
+            const canvas = document.getElementById("qr-canvas");
+            const r = activeQrRecord;
+            if (!r) return;
+
+            canvas.toBlob(async blob => {
+                const file = new File([blob], "qr-platba.png", { type: "image/png" });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: "QR Platba za výplet",
+                            text: buildMessage(r)
+                        });
+                        return;
+                    } catch (err) {
+                        if (err.name === "AbortError") return;
+                    }
+                }
+                downloadQrImage();
+                showToast("Obrázek stažen — přetáhni ho do WhatsAppu");
+            }, "image/png");
+        }
+
+        function downloadQrImage() {
+            const canvas = document.getElementById("qr-canvas");
+            const link = document.createElement("a");
+            link.download = `qr-platba-${activeQrRecord ? stripDiacritics(activeQrRecord.name).replace(/\s+/g, "-") : "vyplet"}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        }
+
+        function copyQrText() {
+            if (!activeQrRecord) return;
+            copyToClipboard(buildMessage(activeQrRecord));
+            showToast("Zpráva s platebními údaji zkopírována ✓");
+        }
+
+        function populateYears() {
+            const select = document.getElementById("stat-year");
+            const currentSelected = select.value || String(new Date().getFullYear());
+            const yearsSet = new Set([String(new Date().getFullYear())]);
+            records.forEach(r => { if (r.date && r.date.length >= 4) yearsSet.add(r.date.slice(0, 4)); });
+            const years = [...yearsSet].sort().reverse();
+            select.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
+            if (years.includes(currentSelected)) select.value = currentSelected;
+        }
+
+        function renderDetailedStats() {
+            const year = document.getElementById("stat-year").value;
+            const month = document.getElementById("stat-month").value;
+            const monthIndex = Number(month) - 1;
+
+            const yearRecords = records.filter(r => (r.date || "").startsWith(year));
+            const monthRecords = yearRecords.filter(r => (r.date || "").slice(5, 7) === month);
+
+            const yearRev = yearRecords.reduce((s, r) => s + Number(r.price || 0), 0);
+            const yearCost = yearRecords.reduce((s, r) => s + Number(r.materialCost || 0), 0);
+            const yearProfit = yearRev - yearCost;
+
+            const monthRev = monthRecords.reduce((s, r) => s + Number(r.price || 0), 0);
+            const monthCost = monthRecords.reduce((s, r) => s + Number(r.materialCost || 0), 0);
+            const monthProfit = monthRev - monthCost;
+
+            document.getElementById("ms-month-label").textContent = `${MONTH_NAMES[monthIndex]} ${year}`;
+            document.getElementById("ms-month-money").textContent = `${monthRev.toLocaleString("cs-CZ")} Kč`;
+            document.getElementById("ms-month-sub").textContent =
+                `${monthRecords.length} ${racketWord(monthRecords.length)} • zisk ${monthProfit.toLocaleString("cs-CZ")} Kč`;
+
+            document.getElementById("ms-year-label").textContent = `Celý rok ${year}`;
+            document.getElementById("ms-year-money").textContent = `${yearRev.toLocaleString("cs-CZ")} Kč`;
+            document.getElementById("ms-year-sub").textContent =
+                `${yearRecords.length} ${racketWord(yearRecords.length)} • zisk ${yearProfit.toLocaleString("cs-CZ")} Kč`;
+
+            const avgProfit = yearRecords.length ? Math.round(yearProfit / yearRecords.length) : 0;
+            document.getElementById("ms-extra").textContent =
+                `Náklady na materiál (${year}): ${yearCost.toLocaleString("cs-CZ")} Kč • Průměrný čistý zisk: ${avgProfit} Kč / raketa`;
+
+            const tbody = document.getElementById("stats-months-body");
+            const rows = [];
+            for (let m = 1; m <= 12; m++) {
+                const mStr = String(m).padStart(2, "0");
+                const mRecs = yearRecords.filter(r => (r.date || "").slice(5, 7) === mStr);
+                if (mRecs.length === 0) continue;
+                const rev = mRecs.reduce((s, r) => s + Number(r.price || 0), 0);
+                const cost = mRecs.reduce((s, r) => s + Number(r.materialCost || 0), 0);
+                rows.push(`
+        <tr>
+          <td><strong>${MONTH_NAMES[m - 1]}</strong></td>
+          <td class="num">${mRecs.length}</td>
+          <td class="num">${rev.toLocaleString("cs-CZ")} Kč</td>
+          <td class="num" style="color:var(--primary-dark);font-weight:700">${(rev - cost).toLocaleString("cs-CZ")} Kč</td>
+        </tr>
+      `);
+            }
+            tbody.innerHTML = rows.length
+                ? rows.join("")
+                : `<tr><td colspan="4" style="text-align:center;color:var(--muted)">V roce ${year} zatím nejsou žádné záznamy.</td></tr>`;
+        }
+
+        function racketWord(n) {
+            if (n === 1) return "raketa";
+            if (n >= 2 && n <= 4) return "rakety";
+            return "raket";
         }
 
         function updateDatalists() {
@@ -532,117 +1734,29 @@
             document.getElementById("tensions-list").innerHTML = tensions.map(t => `<option value="${esc(t)}">`).join("");
         }
 
-        function updateStats() {
+        function updateTopStats() {
             const unpaid = records.filter(r => r.status === "Nezaplaceno").reduce((s, r) => s + Number(r.price || 0), 0);
             const dad = records.filter(r => r.status === "U táty").reduce((s, r) => s + Number(r.price || 0), 0);
-            document.getElementById("stat-unpaid").textContent = `${unpaid} Kč`;
-            document.getElementById("stat-dad").textContent = `${dad} Kč`;
+            document.getElementById("stat-unpaid").textContent = `${unpaid.toLocaleString("cs-CZ")} Kč`;
+            document.getElementById("stat-dad").textContent = `${dad.toLocaleString("cs-CZ")} Kč`;
         }
 
-        async function loadRecords(notify = false) {
-            const cfg = getConfig();
-            if (!cfg.url || !cfg.token) {
-                document.getElementById("settings-card").classList.remove("hidden");
-                return;
-            }
+        function selectPlayerFilter(name) {
+            selectedPlayer = name;
+            const pRecs = records.filter(r => r.name.toLowerCase() === name.toLowerCase());
+            const totalSpent = pRecs.reduce((s, r) => s + Number(r.price || 0), 0);
+            const tensions = [...new Set(pRecs.map(r => r.tension).filter(Boolean))].join(", ");
 
-            try {
-                const res = await fetch(`${cfg.url}?token=${encodeURIComponent(cfg.token)}`, { redirect: "follow" });
-                const data = await res.json();
-                if (data.status === "ok") {
-                    records = data.records;
-                    localStorage.setItem("vyplety_cache", JSON.stringify(records));
-                    updateDatalists();
-                    updateStats();
-                    renderRecords();
-                    if (notify) showToast("Data aktualizována");
-                } else {
-                    showToast(data.message || "Chyba načítání");
-                }
-            } catch (err) {
-                showToast("Offline režim (zobrazena uložená data)");
-            }
-        }
-
-        async function handleAdd(e) {
-            e.preventDefault();
-            const cfg = getConfig();
-            if (!cfg.url || !cfg.token) return toggleSettings();
-
-            const btn = document.getElementById("submit-btn");
-            btn.disabled = true;
-            btn.textContent = "Ukládám...";
-
-            const payload = {
-                token: cfg.token,
-                action: "add",
-                name: document.getElementById("f-name").value.trim(),
-                stringType: document.getElementById("f-string").value.trim(),
-                tension: document.getElementById("f-tension").value.trim(),
-                price: Number(document.getElementById("f-price").value),
-                date: document.getElementById("f-date").value,
-                status: document.querySelector('input[name="f-status"]:checked').value
-            };
-
-            try {
-                const res = await fetch(cfg.url, {
-                    method: "POST",
-                    redirect: "follow",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify(payload)
-                });
-                const data = await res.json();
-                if (data.status === "ok") {
-                    records.unshift({ id: data.id, ...payload });
-                    localStorage.setItem("vyplety_cache", JSON.stringify(records));
-                    document.getElementById("add-form").reset();
-                    document.getElementById("f-date").value = new Date().toISOString().split("T")[0];
-                    document.getElementById("autofill-hint").textContent = "";
-                    updateDatalists();
-                    updateStats();
-                    renderRecords();
-                    showToast("Uloženo do Google Tabulky ✓");
-                } else {
-                    showToast(data.message || "Chyba při ukládání");
-                }
-            } catch (err) {
-                showToast("Nepodařilo se spojit se serverem");
-            } finally {
-                btn.disabled = false;
-                btn.textContent = "Uložit záznam";
-            }
-        }
-
-        async function changeStatus(id, newStatus) {
-            const cfg = getConfig();
-            const rec = records.find(r => r.id === id);
-            if (!rec) return;
-
-            const oldStatus = rec.status;
-            rec.status = newStatus;
-            localStorage.setItem("vyplety_cache", JSON.stringify(records));
-            updateStats();
+            document.getElementById("pb-title").textContent = `🎾 Hráč: ${name} (${pRecs.length} ${racketWord(pRecs.length)})`;
+            document.getElementById("pb-sub").textContent = `Celkem: ${totalSpent} Kč • Napětí: ${tensions}`;
+            document.getElementById("player-banner").classList.remove("hidden");
             renderRecords();
+        }
 
-            try {
-                const res = await fetch(cfg.url, {
-                    method: "POST",
-                    redirect: "follow",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ token: cfg.token, action: "updateStatus", id, status: newStatus })
-                });
-                const data = await res.json();
-                if (data.status === "ok") {
-                    showToast(`Změněno na: ${newStatus}`);
-                } else {
-                    throw new Error(data.message);
-                }
-            } catch (err) {
-                rec.status = oldStatus;
-                updateStats();
-                renderRecords();
-                showToast("Chyba aktualizace stavu");
-            }
+        function clearPlayerFilter() {
+            selectedPlayer = "";
+            document.getElementById("player-banner").classList.add("hidden");
+            renderRecords();
         }
 
         function setFilter(filter, btn) {
@@ -653,14 +1767,9 @@
         }
 
         function buildMessage(r) {
-            return `Ahoj ${r.name}, raketa je vypletená (${r.stringType}, ${r.tension} kg). Cena je ${r.price} Kč.`;
-        }
-
-        function copyMessage(id) {
-            const r = records.find(x => x.id === id);
-            if (!r) return;
-            navigator.clipboard.writeText(buildMessage(r));
-            showToast("Zpráva zkopírována do schránky ✓");
+            const cfg = getConfig();
+            const accPart = (cfg.account && r.status !== "Zaplaceno") ? ` Č. účtu: ${cfg.account}.` : "";
+            return `Ahoj ${r.name}, raketa je vypletená (${r.stringType}, ${r.tension} kg). Cena je ${r.price} Kč.${accPart}`;
         }
 
         function formatDate(iso) {
@@ -669,54 +1778,85 @@
             return `${Number(d)}. ${Number(m)}. ${y}`;
         }
 
+        function formatShortDate(iso) {
+            if (!iso || !iso.includes("-")) return iso;
+            const [y, m, d] = iso.split("-");
+            return `${Number(d)}. ${Number(m)}.`;
+        }
+
         function esc(str) {
-            return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+            return String(str).replace(/[&<>"']/g, m => ({
+                "&": "\u0026amp;",
+                "<": "\u0026lt;",
+                ">": "\u0026gt;",
+                '"': "\u0026quot;",
+                "'": "\u0026#39;"
+            }[m]));
         }
 
         function renderRecords() {
+            const qCount = records.filter(r => r.workStatus === "K vypletení").length;
+            document.getElementById("queue-count").textContent = qCount > 0 ? `(${qCount})` : "";
+
             const query = document.getElementById("search-input").value.trim().toLowerCase();
             const filtered = records.filter(r => {
-                const matchesFilter = currentFilter === "Vše" || r.status === currentFilter;
-                const matchesQuery = !query ||
-                    r.name.toLowerCase().includes(query) ||
-                    r.stringType.toLowerCase().includes(query);
-                return matchesFilter && matchesQuery;
+                if (selectedPlayer && r.name.toLowerCase() !== selectedPlayer.toLowerCase()) return false;
+                if (currentFilter === "K vypletení") {
+                    if (r.workStatus !== "K vypletení") return false;
+                } else if (currentFilter !== "Vše") {
+                    if (r.status !== currentFilter) return false;
+                }
+                if (query) {
+                    const hay = `${r.name} ${r.stringType} ${r.note || ""}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
             });
 
             const list = document.getElementById("records-list");
             if (filtered.length === 0) {
-                list.innerHTML = `<div style="text-align:center;color:#6b7280;padding:24px">Žádné záznamy neodpovídají filtru.</div>`;
+                list.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px">Žádné záznamy neodpovídají filtru.</div>`;
                 return;
             }
 
             list.innerHTML = filtered.map(r => {
                 const badgeClass = r.status === "Zaplaceno" ? "badge-paid" : (r.status === "U táty" ? "badge-dad" : "badge-unpaid");
+                const isQueue = r.workStatus === "K vypletení";
                 const waUrl = `https://wa.me/?text=${encodeURIComponent(buildMessage(r))}`;
 
                 return `
-        <div class="record-item">
+        <div class="record-item ${isQueue ? 'is-queue' : ''}">
           <div class="record-top">
             <div>
-              <div class="record-name">${esc(r.name)}</div>
-              <div class="record-date">${formatDate(r.date)}</div>
+              <div class="record-name" onclick="selectPlayerFilter('${esc(r.name)}')">${esc(r.name)}</div>
+              <div class="record-meta">
+                <span>${formatDate(r.date)}</span>
+                <span class="work-badge ${isQueue ? 'wb-queue' : 'wb-done'}" onclick="toggleWorkStatus('${esc(r.id)}')" title="Klepnutím přepneš stav">
+                  ${isQueue ? '⏳ K vypletení' : '✅ Hotovo'}
+                </span>
+              </div>
             </div>
-            <div style="font-weight:700;font-size:1.05rem">${r.price} Kč</div>
+            <div style="font-weight:800;font-size:1.08rem">${r.price} Kč</div>
           </div>
 
           <div class="record-details">
             🎾 <strong>${esc(r.stringType)}</strong> • ${esc(r.tension)} kg
           </div>
+          ${r.note ? `<div class="record-note">📝 ${esc(r.note)}</div>` : ""}
 
           <div class="record-bottom">
-            <select class="status-select ${badgeClass}" onchange="changeStatus('${esc(r.id)}', this.value)">
+            <select class="status-select ${badgeClass}" onchange="changePaymentStatus('${esc(r.id)}', this.value)">
               <option value="Nezaplaceno" ${r.status === "Nezaplaceno" ? "selected" : ""}>Nezaplaceno</option>
               <option value="U táty" ${r.status === "U táty" ? "selected" : ""}>U táty</option>
               <option value="Zaplaceno" ${r.status === "Zaplaceno" ? "selected" : ""}>Zaplaceno</option>
             </select>
 
             <div class="actions">
-              <button class="btn-sm" onclick="copyMessage('${esc(r.id)}')">📋 Kopírovat</button>
-              <a class="btn-sm btn-wa" href="${waUrl}" target="_blank" rel="noopener">💬 WhatsApp</a>
+              <a class="btn-sm btn-wa" href="${waUrl}" target="_blank" rel="noopener">💬 WA</a>
+              <button class="btn-sm btn-qr" onclick="openQrModal('${esc(r.id)}')">📱 QR</button>
+              <button class="btn-sm" onclick="duplicateRecord('${esc(r.id)}')" title="Znovu stejně">🔁</button>
+              <button class="btn-sm" onclick="startEditRecord('${esc(r.id)}')" title="Upravit">✏️</button>
+              <button class="btn-sm btn-del" onclick="deleteRecord('${esc(r.id)}')" title="Smazat">🗑️</button>
             </div>
           </div>
         </div>
@@ -724,11 +1864,8 @@
             }).join("");
         }
 
-        // První vykreslení z mezipaměti + stažení čerstvých dat
-        updateDatalists();
-        updateStats();
-        renderRecords();
-        loadRecords(false);
+        refreshAllViews();
+        loadData(false);
     </script>
 </body>
 
