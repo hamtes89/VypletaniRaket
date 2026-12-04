@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#15803d" />
+    <title>Výplety raket</title>
+    <link rel="manifest" href="./manifest.json" />
+    <style>
+        :root {
+            --primary: #15803d;
+            --primary-dark: #166534;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --unpaid-bg: #fee2e2;
+            --unpaid-text: #991b1b;
+            --dad-bg: #fef3c7;
+            --dad-text: #92400e;
+            --paid-bg: #dcfce7;
+            --paid-text: #166534;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: 40px;
+        }
+
+        header {
+            background: var(--primary);
+            color: #fff;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.18);
+            border: none;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 14px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stat-box {
+            background: var(--card);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            background: #fff;
+            color: var(--text);
+        }
+
+        input:focus,
+        select:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        .hint {
+            font-size: 0.78rem;
+            color: var(--primary);
+            margin-top: 4px;
+            min-height: 16px;
+        }
+
+        .status-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .status-option input {
+            display: none;
+        }
+
+        .status-option span {
+            display: block;
+            text-align: center;
+            padding: 9px 4px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: #f9fafb;
+            color: var(--muted);
+        }
+
+        .status-option input:checked+span.st-unpaid {
+            background: var(--unpaid-bg);
+            color: var(--unpaid-text);
+            border-color: #fca5a5;
+        }
+
+        .status-option input:checked+span.st-dad {
+            background: var(--dad-bg);
+            color: var(--dad-text);
+            border-color: #fcd34d;
+        }
+
+        .status-option input:checked+span.st-paid {
+            background: var(--paid-bg);
+            color: var(--paid-text);
+            border-color: #86efac;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .filters {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-top: 10px;
+        }
+
+        .filter-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #fff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .filter-pill.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .record-item {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .record-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .record-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .record-date {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .record-details {
+            margin: 8px 0;
+            font-size: 0.92rem;
+            color: #374151;
+        }
+
+        .record-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .status-select {
+            width: auto;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-radius: 8px;
+        }
+
+        .badge-unpaid {
+            background: var(--unpaid-bg);
+            color: var(--unpaid-text);
+        }
+
+        .badge-dad {
+            background: var(--dad-bg);
+            color: var(--dad-text);
+        }
+
+        .badge-paid {
+            background: var(--paid-bg);
+            color: var(--paid-text);
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #f9fafb;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-wa {
+            background: #dcfce7;
+            color: #166534;
+            border-color: #86efac;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            z-index: 50;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🎾 Výplety raket</h1>
+        <div>
+            <button class="icon-btn" onclick="loadRecords(true)" title="Obnovit data">↻</button>
+            <button class="icon-btn" onclick="toggleSettings()" title="Nastavení">⚙️</button>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- Nastavení připojení ke Google Apps Script -->
+        <div id="settings-card" class="card hidden">
+            <h3 style="margin-top:0">Připojení ke Google Tabulce</h3>
+            <div style="margin-bottom:10px">
+                <label>URL Google Apps Scriptu (končí na /exec)</label>
+                <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div style="margin-bottom:10px">
+                <label>Tajný PIN (SECRET_TOKEN ze skriptu)</label>
+                <input type="password" id="cfg-token" placeholder="tenis2026" />
+            </div>
+            <button class="btn-primary" onclick="saveSettings()">Uložit a načíst data</button>
+        </div>
+
+        <!-- Rychlý přehled financí -->
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Nezaplaceno</div>
+                <div class="stat-value" style="color:#991b1b" id="stat-unpaid">0 Kč</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Peníze u táty</div>
+                <div class="stat-value" style="color:#92400e" id="stat-dad">0 Kč</div>
+            </div>
+        </div>
+
+        <!-- Formulář nového záznamu -->
+        <div class="card">
+            <form id="add-form" onsubmit="handleAdd(event)">
+                <div class="form-grid">
+                    <div class="full">
+                        <label for="f-name">Jméno hráče</label>
+                        <input type="text" id="f-name" list="players-list" required autocomplete="off"
+                            placeholder="Začni psát jméno..." oninput="autoFillPlayer()" />
+                        <datalist id="players-list"></datalist>
+                        <div class="hint" id="autofill-hint"></div>
+                    </div>
+
+                    <div>
+                        <label for="f-string">Typ výpletu</label>
+                        <input type="text" id="f-string" list="strings-list" required placeholder="např. RPM Blast" />
+                        <datalist id="strings-list"></datalist>
+                    </div>
+
+                    <div>
+                        <label for="f-tension">Napětí (kg)</label>
+                        <input type="text" id="f-tension" list="tensions-list" required placeholder="např. 25/24" />
+                        <datalist id="tensions-list"></datalist>
+                    </div>
+
+                    <div>
+                        <label for="f-price">Cena (Kč)</label>
+                        <input type="number" id="f-price" inputmode="numeric" required placeholder="450" />
+                    </div>
+
+                    <div>
+                        <label for="f-date">Datum</label>
+                        <input type="date" id="f-date" required />
+                    </div>
+
+                    <div class="full">
+                        <label>Stav platby</label>
+                        <div class="status-group">
+                            <label class="status-option">
+                                <input type="radio" name="f-status" value="Nezaplaceno" checked />
+                                <span class="st-unpaid">Nezaplaceno</span>
+                            </label>
+                            <label class="status-option">
+                                <input type="radio" name="f-status" value="U táty" />
+                                <span class="st-dad">U táty</span>
+                            </label>
+                            <label class="status-option">
+                                <input type="radio" name="f-status" value="Zaplaceno" />
+                                <span class="st-paid">Zaplaceno</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" id="submit-btn">Uložit záznam</button>
+            </form>
+        </div>
+
+        <!-- Hledání a filtry -->
+        <div class="card" style="padding-bottom:10px">
+            <input type="search" id="search-input" placeholder="🔍 Hledat hráče nebo výplet..."
+                oninput="renderRecords()" />
+            <div class="filters">
+                <button class="filter-pill active" onclick="setFilter('Vše', this)">Vše</button>
+                <button class="filter-pill" onclick="setFilter('Nezaplaceno', this)">Nezaplaceno</button>
+                <button class="filter-pill" onclick="setFilter('U táty', this)">U táty</button>
+                <button class="filter-pill" onclick="setFilter('Zaplaceno', this)">Zaplaceno</button>
+            </div>
+        </div>
+
+        <!-- Seznam záznamů -->
+        <div id="records-list"></div>
+
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        let records = JSON.parse(localStorage.getItem("vyplety_cache") || "[]");
+        let currentFilter = "Vše";
+
+        // Inicializace
+        document.getElementById("f-date").value = new Date().toISOString().split("T")[0];
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("./sw.js").catch(() => { });
+        }
+
+        function getConfig() {
+            return {
+                url: localStorage.getItem("vyplety_url") || "",
+                token: localStorage.getItem("vyplety_token") || ""
+            };
+        }
+
+        function toggleSettings() {
+            const card = document.getElementById("settings-card");
+            const cfg = getConfig();
+            document.getElementById("cfg-url").value = cfg.url;
+            document.getElementById("cfg-token").value = cfg.token;
+            card.classList.toggle("hidden");
+        }
+
+        function saveSettings() {
+            const url = document.getElementById("cfg-url").value.trim();
+            const token = document.getElementById("cfg-token").value.trim();
+            if (!url || !token) return showToast("Vyplň URL i PIN.");
+            localStorage.setItem("vyplety_url", url);
+            localStorage.setItem("vyplety_token", token);
+            document.getElementById("settings-card").classList.add("hidden");
+            loadRecords(true);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            t.textContent = msg;
+            t.classList.remove("hidden");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2600);
+        }
+
+        // Chytré předvyplnění posledního nastavení hráče
+        function autoFillPlayer() {
+            const val = document.getElementById("f-name").value.trim().toLowerCase();
+            const hint = document.getElementById("autofill-hint");
+            if (!val) { hint.textContent = ""; return; }
+
+            const match = records.find(r => r.name.toLowerCase() === val);
+            if (match) {
+                document.getElementById("f-string").value = match.stringType;
+                document.getElementById("f-tension").value = match.tension;
+                document.getElementById("f-price").value = match.price;
+                hint.textContent = `✓ Předvyplněno podle posledního záznamu (${formatDate(match.date)})`;
+            } else {
+                hint.textContent = "";
+            }
+        }
+
+        function updateDatalists() {
+            const players = [...new Set(records.map(r => r.name).filter(Boolean))];
+            const strings = [...new Set(records.map(r => r.stringType).filter(Boolean))];
+            const tensions = [...new Set(records.map(r => r.tension).filter(Boolean))];
+
+            document.getElementById("players-list").innerHTML = players.map(p => `<option value="${esc(p)}">`).join("");
+            document.getElementById("strings-list").innerHTML = strings.map(s => `<option value="${esc(s)}">`).join("");
+            document.getElementById("tensions-list").innerHTML = tensions.map(t => `<option value="${esc(t)}">`).join("");
+        }
+
+        function updateStats() {
+            const unpaid = records.filter(r => r.status === "Nezaplaceno").reduce((s, r) => s + Number(r.price || 0), 0);
+            const dad = records.filter(r => r.status === "U táty").reduce((s, r) => s + Number(r.price || 0), 0);
+            document.getElementById("stat-unpaid").textContent = `${unpaid} Kč`;
+            document.getElementById("stat-dad").textContent = `${dad} Kč`;
+        }
+
+        async function loadRecords(notify = false) {
+            const cfg = getConfig();
+            if (!cfg.url || !cfg.token) {
+                document.getElementById("settings-card").classList.remove("hidden");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${cfg.url}?token=${encodeURIComponent(cfg.token)}`, { redirect: "follow" });
+                const data = await res.json();
+                if (data.status === "ok") {
+                    records = data.records;
+                    localStorage.setItem("vyplety_cache", JSON.stringify(records));
+                    updateDatalists();
+                    updateStats();
+                    renderRecords();
+                    if (notify) showToast("Data aktualizována");
+                } else {
+                    showToast(data.message || "Chyba načítání");
+                }
+            } catch (err) {
+                showToast("Offline režim (zobrazena uložená data)");
+            }
+        }
+
+        async function handleAdd(e) {
+            e.preventDefault();
+            const cfg = getConfig();
+            if (!cfg.url || !cfg.token) return toggleSettings();
+
+            const btn = document.getElementById("submit-btn");
+            btn.disabled = true;
+            btn.textContent = "Ukládám...";
+
+            const payload = {
+                token: cfg.token,
+                action: "add",
+                name: document.getElementById("f-name").value.trim(),
+                stringType: document.getElementById("f-string").value.trim(),
+                tension: document.getElementById("f-tension").value.trim(),
+                price: Number(document.getElementById("f-price").value),
+                date: document.getElementById("f-date").value,
+                status: document.querySelector('input[name="f-status"]:checked').value
+            };
+
+            try {
+                const res = await fetch(cfg.url, {
+                    method: "POST",
+                    redirect: "follow",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.status === "ok") {
+                    records.unshift({ id: data.id, ...payload });
+                    localStorage.setItem("vyplety_cache", JSON.stringify(records));
+                    document.getElementById("add-form").reset();
+                    document.getElementById("f-date").value = new Date().toISOString().split("T")[0];
+                    document.getElementById("autofill-hint").textContent = "";
+                    updateDatalists();
+                    updateStats();
+                    renderRecords();
+                    showToast("Uloženo do Google Tabulky ✓");
+                } else {
+                    showToast(data.message || "Chyba při ukládání");
+                }
+            } catch (err) {
+                showToast("Nepodařilo se spojit se serverem");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Uložit záznam";
+            }
+        }
+
+        async function changeStatus(id, newStatus) {
+            const cfg = getConfig();
+            const rec = records.find(r => r.id === id);
+            if (!rec) return;
+
+            const oldStatus = rec.status;
+            rec.status = newStatus;
+            localStorage.setItem("vyplety_cache", JSON.stringify(records));
+            updateStats();
+            renderRecords();
+
+            try {
+                const res = await fetch(cfg.url, {
+                    method: "POST",
+                    redirect: "follow",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ token: cfg.token, action: "updateStatus", id, status: newStatus })
+                });
+                const data = await res.json();
+                if (data.status === "ok") {
+                    showToast(`Změněno na: ${newStatus}`);
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (err) {
+                rec.status = oldStatus;
+                updateStats();
+                renderRecords();
+                showToast("Chyba aktualizace stavu");
+            }
+        }
+
+        function setFilter(filter, btn) {
+            currentFilter = filter;
+            document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            renderRecords();
+        }
+
+        function buildMessage(r) {
+            return `Ahoj ${r.name}, raketa je vypletená (${r.stringType}, ${r.tension} kg). Cena je ${r.price} Kč.`;
+        }
+
+        function copyMessage(id) {
+            const r = records.find(x => x.id === id);
+            if (!r) return;
+            navigator.clipboard.writeText(buildMessage(r));
+            showToast("Zpráva zkopírována do schránky ✓");
+        }
+
+        function formatDate(iso) {
+            if (!iso || !iso.includes("-")) return iso;
+            const [y, m, d] = iso.split("-");
+            return `${Number(d)}. ${Number(m)}. ${y}`;
+        }
+
+        function esc(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+        }
+
+        function renderRecords() {
+            const query = document.getElementById("search-input").value.trim().toLowerCase();
+            const filtered = records.filter(r => {
+                const matchesFilter = currentFilter === "Vše" || r.status === currentFilter;
+                const matchesQuery = !query ||
+                    r.name.toLowerCase().includes(query) ||
+                    r.stringType.toLowerCase().includes(query);
+                return matchesFilter && matchesQuery;
+            });
+
+            const list = document.getElementById("records-list");
+            if (filtered.length === 0) {
+                list.innerHTML = `<div style="text-align:center;color:#6b7280;padding:24px">Žádné záznamy neodpovídají filtru.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(r => {
+                const badgeClass = r.status === "Zaplaceno" ? "badge-paid" : (r.status === "U táty" ? "badge-dad" : "badge-unpaid");
+                const waUrl = `https://wa.me/?text=${encodeURIComponent(buildMessage(r))}`;
+
+                return `
+        <div class="record-item">
+          <div class="record-top">
+            <div>
+              <div class="record-name">${esc(r.name)}</div>
+              <div class="record-date">${formatDate(r.date)}</div>
+            </div>
+            <div style="font-weight:700;font-size:1.05rem">${r.price} Kč</div>
+          </div>
+
+          <div class="record-details">
+            🎾 <strong>${esc(r.stringType)}</strong> • ${esc(r.tension)} kg
+          </div>
+
+          <div class="record-bottom">
+            <select class="status-select ${badgeClass}" onchange="changeStatus('${esc(r.id)}', this.value)">
+              <option value="Nezaplaceno" ${r.status === "Nezaplaceno" ? "selected" : ""}>Nezaplaceno</option>
+              <option value="U táty" ${r.status === "U táty" ? "selected" : ""}>U táty</option>
+              <option value="Zaplaceno" ${r.status === "Zaplaceno" ? "selected" : ""}>Zaplaceno</option>
+            </select>
+
+            <div class="actions">
+              <button class="btn-sm" onclick="copyMessage('${esc(r.id)}')">📋 Kopírovat</button>
+              <a class="btn-sm btn-wa" href="${waUrl}" target="_blank" rel="noopener">💬 WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      `;
+            }).join("");
+        }
+
+        // První vykreslení z mezipaměti + stažení čerstvých dat
+        updateDatalists();
+        updateStats();
+        renderRecords();
+        loadRecords(false);
+    </script>
+</body>
+
+</html>
