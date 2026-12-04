@@ -1001,6 +1001,11 @@
     <div id="toast" class="toast hidden"></div>
 
     <script>
+        const EN_MONTHS = {
+            jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
+            jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12"
+        };
+
         function todayLocalISO() {
             const d = new Date();
             const y = d.getFullYear();
@@ -1012,25 +1017,38 @@
         function normalizeDate(val) {
             if (!val) return "";
             const s = String(val).trim();
-            const isoDateOnly = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-            if (isoDateOnly) {
-                return `${isoDateOnly[1]}-${isoDateOnly[2].padStart(2, "0")}-${isoDateOnly[3].padStart(2, "0")}`;
+
+            // 1) ISO formát: 2026-12-04 nebo 2026-12-04T...
+            const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (isoMatch) {
+                return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
             }
+
+            // 2) Český formát: 4. 12. 2026
             const czMatch = s.match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/);
             if (czMatch) {
                 return `${czMatch[3]}-${czMatch[2].padStart(2, "0")}-${czMatch[1].padStart(2, "0")}`;
             }
-            const parsed = new Date(s);
+
+            // 3) Textový JS Date výpis: "Fri Dec 04 2026 12:00:00 GMT+0100 (...)"
+            const jsStrMatch = s.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(\d{4})\b/i);
+            if (jsStrMatch) {
+                const m = EN_MONTHS[jsStrMatch[1].toLowerCase()];
+                const d = jsStrMatch[2].padStart(2, "0");
+                const y = jsStrMatch[3];
+                return `${y}-${m}-${d}`;
+            }
+
+            // 4) Fallback přes Date bez závorky na konci
+            const withoutParen = s.replace(/\s*\(.*\)\s*$/, "");
+            const parsed = new Date(withoutParen);
             if (!isNaN(parsed.getTime())) {
                 const y = parsed.getFullYear();
                 const m = String(parsed.getMonth() + 1).padStart(2, "0");
                 const d = String(parsed.getDate()).padStart(2, "0");
                 return `${y}-${m}-${d}`;
             }
-            const isoPrefix = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-            if (isoPrefix) {
-                return `${isoPrefix[1]}-${isoPrefix[2].padStart(2, "0")}-${isoPrefix[3].padStart(2, "0")}`;
-            }
+
             return "";
         }
 
@@ -1626,7 +1644,7 @@
         }
 
         function stripDiacritics(str) {
-            return str.normalize("NFD").replace(/[̀-ͯ]/g, "");
+            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         }
 
         function openQrModal(id) {
@@ -1854,11 +1872,11 @@
 
         function esc(str) {
             return String(str).replace(/[&<>"']/g, m => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;"
+                "&": "\u0026amp;",
+                "<": "\u0026lt;",
+                ">": "\u0026gt;",
+                '"': "\u0026quot;",
+                "'": "\u0026#39;"
             }[m]));
         }
 
@@ -1894,41 +1912,41 @@
                 const displayDate = formatDate(r.date);
 
                 return `
-                <div class="record-item ${isQueue ? 'is-queue' : ''}">
-                    <div class="record-top">
-                        <div>
-                            <div class="record-name" onclick="selectPlayerFilter('${esc(r.name)}')">${esc(r.name)}</div>
-                            <div class="record-meta">
-                                ${displayDate ? `<span>📅 ${displayDate}</span>` : ""}
-                                <span class="work-badge ${isQueue ? 'wb-queue' : 'wb-done'}" onclick="toggleWorkStatus('${esc(r.id)}')" title="Klepnutím přepneš stav">
-                                    ${isQueue ? '⏳ K vypletení' : '✅ Hotovo'}
-                                </span>
-                            </div>
-                        </div>
-                        <div style="font-weight:800;font-size:1.08rem">${r.price} Kč</div>
-                    </div>
+        <div class="record-item ${isQueue ? 'is-queue' : ''}">
+          <div class="record-top">
+            <div>
+              <div class="record-name" onclick="selectPlayerFilter('${esc(r.name)}')">${esc(r.name)}</div>
+              <div class="record-meta">
+                ${displayDate ? `<span>📅 ${displayDate}</span>` : ""}
+                <span class="work-badge ${isQueue ? 'wb-queue' : 'wb-done'}" onclick="toggleWorkStatus('${esc(r.id)}')" title="Klepnutím přepneš stav">
+                  ${isQueue ? '⏳ K vypletení' : '✅ Hotovo'}
+                </span>
+              </div>
+            </div>
+            <div style="font-weight:800;font-size:1.08rem">${r.price} Kč</div>
+          </div>
 
-                    <div class="record-details">
-                        🎾 <strong>${esc(r.stringType)}</strong> • ${esc(r.tension)} kg
-                    </div>
-                    ${r.note ? `<div class="record-note">📝 ${esc(r.note)}</div>` : ""}
+          <div class="record-details">
+            🎾 <strong>${esc(r.stringType)}</strong> • ${esc(r.tension)} kg
+          </div>
+          ${r.note ? `<div class="record-note">📝 ${esc(r.note)}</div>` : ""}
 
-                    <div class="record-bottom">
-                        <select class="status-select ${badgeClass}" onchange="changePaymentStatus('${esc(r.id)}', this.value)">
-                            <option value="Nezaplaceno" ${r.status === "Nezaplaceno" ? "selected" : ""}>Nezaplaceno</option>
-                            <option value="U táty" ${r.status === "U táty" ? "selected" : ""}>U táty</option>
-                            <option value="Zaplaceno" ${r.status === "Zaplaceno" ? "selected" : ""}>Zaplaceno</option>
-                        </select>
+          <div class="record-bottom">
+            <select class="status-select ${badgeClass}" onchange="changePaymentStatus('${esc(r.id)}', this.value)">
+              <option value="Nezaplaceno" ${r.status === "Nezaplaceno" ? "selected" : ""}>Nezaplaceno</option>
+              <option value="U táty" ${r.status === "U táty" ? "selected" : ""}>U táty</option>
+              <option value="Zaplaceno" ${r.status === "Zaplaceno" ? "selected" : ""}>Zaplaceno</option>
+            </select>
 
-                        <div class="actions">
-                            <a class="btn-sm btn-wa" href="${waUrl}" target="_blank" rel="noopener">💬 WA</a>
-                            <button class="btn-sm btn-qr" onclick="openQrModal('${esc(r.id)}')">📱 QR</button>
-                            <button class="btn-sm" onclick="duplicateRecord('${esc(r.id)}')" title="Znovu stejně">🔁</button>
-                            <button class="btn-sm" onclick="startEditRecord('${esc(r.id)}')" title="Upravit">✏️</button>
-                            <button class="btn-sm btn-del" onclick="deleteRecord('${esc(r.id)}')" title="Smazat">🗑️</button>
-                        </div>
-                    </div>
-                </div>
+            <div class="actions">
+              <a class="btn-sm btn-wa" href="${waUrl}" target="_blank" rel="noopener">💬 WA</a>
+              <button class="btn-sm btn-qr" onclick="openQrModal('${esc(r.id)}')">📱 QR</button>
+              <button class="btn-sm" onclick="duplicateRecord('${esc(r.id)}')" title="Znovu stejně">🔁</button>
+              <button class="btn-sm" onclick="startEditRecord('${esc(r.id)}')" title="Upravit">✏️</button>
+              <button class="btn-sm btn-del" onclick="deleteRecord('${esc(r.id)}')" title="Smazat">🗑️</button>
+            </div>
+          </div>
+        </div>
       `;
             }).join("");
         }
