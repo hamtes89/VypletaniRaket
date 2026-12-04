@@ -202,6 +202,10 @@
             gap: 10px;
         }
 
+        .form-grid>div {
+            min-width: 0;
+        }
+
         .full {
             grid-column: 1 / -1;
         }
@@ -217,12 +221,19 @@
         input,
         select {
             width: 100%;
+            min-width: 0;
+            max-width: 100%;
             padding: 10px 12px;
             border: 1px solid var(--border);
             border-radius: 11px;
             font-size: 0.98rem;
             background: #fff;
             color: var(--text);
+            display: block;
+        }
+
+        input[type="date"] {
+            min-height: 42px;
         }
 
         input:focus,
@@ -242,16 +253,15 @@
         .price-chips {
             display: flex;
             gap: 6px;
-            margin-bottom: 6px;
             flex-wrap: wrap;
         }
 
         .price-chip {
-            padding: 5px 9px;
+            padding: 6px 10px;
             border-radius: 8px;
             border: 1px solid var(--border);
             background: #f8fafc;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 700;
             color: var(--text);
             cursor: pointer;
@@ -433,9 +443,9 @@
         }
 
         .record-meta {
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             color: var(--muted);
-            margin-top: 2px;
+            margin-top: 3px;
             display: flex;
             align-items: center;
             gap: 6px;
@@ -772,7 +782,7 @@
                         </div>
 
                         <div class="full">
-                            <label for="f-price">Cena (Kč)</label>
+                            <label>Rychlá cena</label>
                             <div class="price-chips">
                                 <button type="button" class="price-chip" onclick="setQuickPrice(250)">250 Kč
                                     (práce)</button>
@@ -781,10 +791,16 @@
                                 <button type="button" class="price-chip" onclick="addGripPrice()">+50 Kč
                                     omotávka</button>
                             </div>
-                            <div class="form-grid">
-                                <input type="number" id="f-price" inputmode="numeric" required placeholder="350" />
-                                <input type="date" id="f-date" required />
-                            </div>
+                        </div>
+
+                        <div>
+                            <label for="f-price">Cena (Kč)</label>
+                            <input type="number" id="f-price" inputmode="numeric" required placeholder="350" />
+                        </div>
+
+                        <div>
+                            <label for="f-date">Datum</label>
+                            <input type="date" id="f-date" required />
                         </div>
 
                         <div class="full">
@@ -985,7 +1001,43 @@
     <div id="toast" class="toast hidden"></div>
 
     <script>
-        let records = JSON.parse(localStorage.getItem("vyplety_cache") || "[]");
+        function todayLocalISO() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            return `${y}-${m}-${day}`;
+        }
+
+        function normalizeDate(val) {
+            if (!val) return "";
+            const s = String(val).trim();
+            const isoDateOnly = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+            if (isoDateOnly) {
+                return `${isoDateOnly[1]}-${isoDateOnly[2].padStart(2, "0")}-${isoDateOnly[3].padStart(2, "0")}`;
+            }
+            const czMatch = s.match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/);
+            if (czMatch) {
+                return `${czMatch[3]}-${czMatch[2].padStart(2, "0")}-${czMatch[1].padStart(2, "0")}`;
+            }
+            const parsed = new Date(s);
+            if (!isNaN(parsed.getTime())) {
+                const y = parsed.getFullYear();
+                const m = String(parsed.getMonth() + 1).padStart(2, "0");
+                const d = String(parsed.getDate()).padStart(2, "0");
+                return `${y}-${m}-${d}`;
+            }
+            const isoPrefix = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (isoPrefix) {
+                return `${isoPrefix[1]}-${isoPrefix[2].padStart(2, "0")}-${isoPrefix[3].padStart(2, "0")}`;
+            }
+            return "";
+        }
+
+        let records = JSON.parse(localStorage.getItem("vyplety_cache") || "[]").map(r => ({
+            ...r,
+            date: normalizeDate(r.date)
+        }));
         let spools = JSON.parse(localStorage.getItem("vyplety_spools") || "[]");
         let currentFilter = "Vše";
         let selectedPlayer = "";
@@ -995,7 +1047,7 @@
         const MONTH_NAMES = ["Leden", "Únor", "Březen", "Duben", "Květen", "Červen", "Červenec", "Srpen", "Září", "Říjen", "Listopad", "Prosinec"];
 
         const now = new Date();
-        document.getElementById("f-date").value = now.toISOString().split("T")[0];
+        document.getElementById("f-date").value = todayLocalISO();
         document.getElementById("stat-month").value = String(now.getMonth() + 1).padStart(2, "0");
 
         if ("serviceWorker" in navigator) {
@@ -1136,9 +1188,13 @@
                 document.getElementById("f-tension").value = match.tension;
                 document.getElementById("f-price").value = match.price;
 
-                const diffDays = daysBetween(match.date, new Date().toISOString().split("T")[0]);
-                const daysText = diffDays === 0 ? "dnes" : (diffDays === 1 ? "včera" : `před ${diffDays} dny`);
-                hint.textContent = `✓ Naposledy ${daysText} (${match.stringType}, ${match.tension} kg)`;
+                if (match.date) {
+                    const diffDays = daysBetween(match.date, todayLocalISO());
+                    const daysText = diffDays === 0 ? "dnes" : (diffDays === 1 ? "včera" : `před ${diffDays} dny`);
+                    hint.textContent = `✓ Naposledy ${daysText} (${match.stringType}, ${match.tension} kg)`;
+                } else {
+                    hint.textContent = `✓ Předvyplněno (${match.stringType}, ${match.tension} kg)`;
+                }
 
                 if (match.spool1Id || match.spool2Id) {
                     if (match.meters2 > 0 || (match.spool1Id && match.meters1 === 6)) {
@@ -1156,9 +1212,11 @@
         }
 
         function daysBetween(iso1, iso2) {
-            if (!iso1 || !iso2) return 0;
-            const d1 = new Date(iso1 + "T00:00:00");
-            const d2 = new Date(iso2 + "T00:00:00");
+            const n1 = normalizeDate(iso1);
+            const n2 = normalizeDate(iso2);
+            if (!n1 || !n2) return 0;
+            const d1 = new Date(n1 + "T12:00:00");
+            const d2 = new Date(n2 + "T12:00:00");
             return Math.max(0, Math.round((d2 - d1) / 86400000));
         }
 
@@ -1166,7 +1224,10 @@
             const dadRecords = records.filter(r => r.status === "U táty");
             if (dadRecords.length === 0) return null;
             const total = dadRecords.reduce((s, r) => s + Number(r.price || 0), 0);
-            const lines = dadRecords.map(r => `- ${r.name} (${formatShortDate(r.date)}): ${r.price} Kč`);
+            const lines = dadRecords.map(r => {
+                const d = formatShortDate(r.date);
+                return d ? `- ${r.name} (${d}): ${r.price} Kč` : `- ${r.name}: ${r.price} Kč`;
+            });
             return `Ahoj tati, tady je přehled vypletených raket u tebe:\n${lines.join("\n")}\n\nCelkem: ${total} Kč`;
         }
 
@@ -1234,7 +1295,10 @@
                 const res = await fetch(`${cfg.url}?token=${encodeURIComponent(cfg.token)}`, { redirect: "follow" });
                 const data = await res.json();
                 if (data.status === "ok") {
-                    records = data.records || [];
+                    records = (data.records || []).map(r => ({
+                        ...r,
+                        date: normalizeDate(r.date)
+                    }));
                     spools = data.spools || [];
                     saveCache();
                     refreshAllViews();
@@ -1281,6 +1345,8 @@
                 meters2 = spool2Id ? 6 : 0;
             }
 
+            const chosenDate = document.getElementById("f-date").value || todayLocalISO();
+
             const payload = {
                 token: cfg.token,
                 action: editingId ? "update" : "add",
@@ -1289,7 +1355,7 @@
                 stringType: document.getElementById("f-string").value.trim(),
                 tension: document.getElementById("f-tension").value.trim(),
                 price: Number(document.getElementById("f-price").value),
-                date: document.getElementById("f-date").value,
+                date: chosenDate,
                 status: document.querySelector('input[name="f-status"]:checked').value,
                 workStatus: document.querySelector('input[name="f-work"]:checked').value,
                 note: document.getElementById("f-note").value.trim(),
@@ -1326,7 +1392,7 @@
             document.getElementById("f-string").value = r.stringType;
             document.getElementById("f-tension").value = r.tension;
             document.getElementById("f-price").value = r.price;
-            document.getElementById("f-date").value = r.date;
+            document.getElementById("f-date").value = normalizeDate(r.date) || todayLocalISO();
             document.getElementById("f-note").value = r.note || "";
 
             document.querySelectorAll('input[name="f-status"]').forEach(el => el.checked = (el.value === r.status));
@@ -1356,7 +1422,7 @@
             document.getElementById("f-tension").value = r.tension;
             document.getElementById("f-price").value = r.price;
             document.getElementById("f-note").value = r.note || "";
-            document.getElementById("f-date").value = new Date().toISOString().split("T")[0];
+            document.getElementById("f-date").value = todayLocalISO();
 
             if (r.meters2 > 0 || (r.spool1Id && r.meters1 === 6)) {
                 document.getElementById("f-spool-mode").value = "hybrid";
@@ -1382,7 +1448,7 @@
             document.getElementById("edit-banner").classList.add("hidden");
             document.getElementById("submit-btn").textContent = "Uložit záznam";
             document.getElementById("record-form").reset();
-            document.getElementById("f-date").value = new Date().toISOString().split("T")[0];
+            document.getElementById("f-date").value = todayLocalISO();
             document.getElementById("autofill-hint").textContent = "";
             document.getElementById("f-spool-mode").value = "none";
             updateSpoolSelectors();
@@ -1560,7 +1626,7 @@
         }
 
         function stripDiacritics(str) {
-            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            return str.normalize("NFD").replace(/[̀-ͯ]/g, "");
         }
 
         function openQrModal(id) {
@@ -1772,25 +1838,27 @@
             return `Ahoj ${r.name}, raketa je vypletená (${r.stringType}, ${r.tension} kg). Cena je ${r.price} Kč.${accPart}`;
         }
 
-        function formatDate(iso) {
-            if (!iso || !iso.includes("-")) return iso;
+        function formatDate(val) {
+            const iso = normalizeDate(val);
+            if (!iso) return val ? String(val) : "";
             const [y, m, d] = iso.split("-");
             return `${Number(d)}. ${Number(m)}. ${y}`;
         }
 
-        function formatShortDate(iso) {
-            if (!iso || !iso.includes("-")) return iso;
+        function formatShortDate(val) {
+            const iso = normalizeDate(val);
+            if (!iso) return "";
             const [y, m, d] = iso.split("-");
             return `${Number(d)}. ${Number(m)}.`;
         }
 
         function esc(str) {
             return String(str).replace(/[&<>"']/g, m => ({
-                "&": "\u0026amp;",
-                "<": "\u0026lt;",
-                ">": "\u0026gt;",
-                '"': "\u0026quot;",
-                "'": "\u0026#39;"
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
             }[m]));
         }
 
@@ -1823,43 +1891,44 @@
                 const badgeClass = r.status === "Zaplaceno" ? "badge-paid" : (r.status === "U táty" ? "badge-dad" : "badge-unpaid");
                 const isQueue = r.workStatus === "K vypletení";
                 const waUrl = `https://wa.me/?text=${encodeURIComponent(buildMessage(r))}`;
+                const displayDate = formatDate(r.date);
 
                 return `
-        <div class="record-item ${isQueue ? 'is-queue' : ''}">
-          <div class="record-top">
-            <div>
-              <div class="record-name" onclick="selectPlayerFilter('${esc(r.name)}')">${esc(r.name)}</div>
-              <div class="record-meta">
-                <span>${formatDate(r.date)}</span>
-                <span class="work-badge ${isQueue ? 'wb-queue' : 'wb-done'}" onclick="toggleWorkStatus('${esc(r.id)}')" title="Klepnutím přepneš stav">
-                  ${isQueue ? '⏳ K vypletení' : '✅ Hotovo'}
-                </span>
-              </div>
-            </div>
-            <div style="font-weight:800;font-size:1.08rem">${r.price} Kč</div>
-          </div>
+                <div class="record-item ${isQueue ? 'is-queue' : ''}">
+                    <div class="record-top">
+                        <div>
+                            <div class="record-name" onclick="selectPlayerFilter('${esc(r.name)}')">${esc(r.name)}</div>
+                            <div class="record-meta">
+                                ${displayDate ? `<span>📅 ${displayDate}</span>` : ""}
+                                <span class="work-badge ${isQueue ? 'wb-queue' : 'wb-done'}" onclick="toggleWorkStatus('${esc(r.id)}')" title="Klepnutím přepneš stav">
+                                    ${isQueue ? '⏳ K vypletení' : '✅ Hotovo'}
+                                </span>
+                            </div>
+                        </div>
+                        <div style="font-weight:800;font-size:1.08rem">${r.price} Kč</div>
+                    </div>
 
-          <div class="record-details">
-            🎾 <strong>${esc(r.stringType)}</strong> • ${esc(r.tension)} kg
-          </div>
-          ${r.note ? `<div class="record-note">📝 ${esc(r.note)}</div>` : ""}
+                    <div class="record-details">
+                        🎾 <strong>${esc(r.stringType)}</strong> • ${esc(r.tension)} kg
+                    </div>
+                    ${r.note ? `<div class="record-note">📝 ${esc(r.note)}</div>` : ""}
 
-          <div class="record-bottom">
-            <select class="status-select ${badgeClass}" onchange="changePaymentStatus('${esc(r.id)}', this.value)">
-              <option value="Nezaplaceno" ${r.status === "Nezaplaceno" ? "selected" : ""}>Nezaplaceno</option>
-              <option value="U táty" ${r.status === "U táty" ? "selected" : ""}>U táty</option>
-              <option value="Zaplaceno" ${r.status === "Zaplaceno" ? "selected" : ""}>Zaplaceno</option>
-            </select>
+                    <div class="record-bottom">
+                        <select class="status-select ${badgeClass}" onchange="changePaymentStatus('${esc(r.id)}', this.value)">
+                            <option value="Nezaplaceno" ${r.status === "Nezaplaceno" ? "selected" : ""}>Nezaplaceno</option>
+                            <option value="U táty" ${r.status === "U táty" ? "selected" : ""}>U táty</option>
+                            <option value="Zaplaceno" ${r.status === "Zaplaceno" ? "selected" : ""}>Zaplaceno</option>
+                        </select>
 
-            <div class="actions">
-              <a class="btn-sm btn-wa" href="${waUrl}" target="_blank" rel="noopener">💬 WA</a>
-              <button class="btn-sm btn-qr" onclick="openQrModal('${esc(r.id)}')">📱 QR</button>
-              <button class="btn-sm" onclick="duplicateRecord('${esc(r.id)}')" title="Znovu stejně">🔁</button>
-              <button class="btn-sm" onclick="startEditRecord('${esc(r.id)}')" title="Upravit">✏️</button>
-              <button class="btn-sm btn-del" onclick="deleteRecord('${esc(r.id)}')" title="Smazat">🗑️</button>
-            </div>
-          </div>
-        </div>
+                        <div class="actions">
+                            <a class="btn-sm btn-wa" href="${waUrl}" target="_blank" rel="noopener">💬 WA</a>
+                            <button class="btn-sm btn-qr" onclick="openQrModal('${esc(r.id)}')">📱 QR</button>
+                            <button class="btn-sm" onclick="duplicateRecord('${esc(r.id)}')" title="Znovu stejně">🔁</button>
+                            <button class="btn-sm" onclick="startEditRecord('${esc(r.id)}')" title="Upravit">✏️</button>
+                            <button class="btn-sm btn-del" onclick="deleteRecord('${esc(r.id)}')" title="Smazat">🗑️</button>
+                        </div>
+                    </div>
+                </div>
       `;
             }).join("");
         }
