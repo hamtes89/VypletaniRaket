@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Liga závoďáků — Žebříček &amp; Rozpis</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --surface: #131c31;
+            --surface-2: #1c2842;
+            --border: rgba(148, 163, 184, 0.16);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #a3e635;
+            /* tenisová žlutozelená */
+            --accent-dim: rgba(163, 230, 53, 0.14);
+            --blue: #38bdf8;
+            --blue-dim: rgba(56, 189, 248, 0.15);
+            --danger: #f87171;
+            --gold: #facc15;
+            --silver: #cbd5e1;
+            --bronze: #fb923c;
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: 84px;
+            line-height: 1.45;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(11, 17, 32, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 16px 12px;
+        }
+
+        .header-row {
+            max-width: 820px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ball {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--accent-dim);
+            border: 1px solid rgba(163, 230, 53, 0.35);
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .icon-btn {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.97);
+        }
+
+        .icon-btn.accent {
+            background: var(--accent);
+            color: #0f172a;
+            border-color: transparent;
+        }
+
+        main {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* Pills & Filters */
+        .segment {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--surface);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 14px;
+        }
+
+        .segment button {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            padding: 10px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .segment button.active {
+            background: var(--accent);
+            color: #0f172a;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .chip {
+            background: var(--surface);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .chip.active {
+            background: var(--blue-dim);
+            color: var(--blue);
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        select,
+        input {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        select:focus,
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        /* Cards & Table */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            padding: 11px 10px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        td {
+            padding: 11px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:last-child td {
+            border-bottom: 0;
+        }
+
+        tbody tr {
+            cursor: pointer;
+            transition: background 0.12s;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pts {
+            font-weight: 800;
+            color: var(--accent);
+            font-size: 15px;
+        }
+
+        .rank-badge {
+            display: inline-grid;
+            place-items: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            background: var(--surface-2);
+        }
+
+        .r1 {
+            background: rgba(250, 204, 21, 0.18);
+            color: var(--gold);
+        }
+
+        .r2 {
+            background: rgba(203, 213, 225, 0.18);
+            color: var(--silver);
+        }
+
+        .r3 {
+            background: rgba(251, 146, 60, 0.18);
+            color: var(--bronze);
+        }
+
+        /* Match Groups */
+        .date-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .date-header.upcoming {
+            border-left: 4px solid var(--accent);
+        }
+
+        .tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .tag-A {
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+
+        .tag-B {
+            background: var(--blue-dim);
+            color: var(--blue);
+        }
+
+        .match-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: center;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .match-row:last-child {
+            border-bottom: 0;
+        }
+
+        .match-row:hover {
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .match-meta {
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .players {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .vs {
+            color: var(--muted);
+            font-weight: 400;
+            margin: 0 5px;
+            font-size: 13px;
+        }
+
+        .winner {
+            color: var(--accent);
+        }
+
+        .score-pill {
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 6px 10px;
+            border-radius: 9px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .score-pill.empty {
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 12px;
+        }
+
+        /* Bottom Navigation */
+        nav.bottom {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        }
+
+        nav.bottom button {
+            background: transparent;
+            border: 0;
+            color: var(--muted);
+            padding: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+        }
+
+        nav.bottom button.active {
+            color: var(--accent);
+        }
+
+        nav.bottom .ico {
+            font-size: 18px;
+        }
+
+        /* Modal */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(2, 6, 23, 0.78);
+            display: none;
+            place-items: center;
+            padding: 16px;
+        }
+
+        .modal-bg.open {
+            display: grid;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 420px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .modal h2 {
+            margin: 0 0 6px;
+            font-size: 17px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .status-bar {
+            text-align: center;
+            padding: 28px 16px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--accent);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 60;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-row">
+            <div class="brand">
+                <div class="ball">🎾</div>
+                <div>
+                    <h1>Liga závoďáků</h1>
+                    <div class="subtitle" id="syncInfo">Načítám data…</div>
+                </div>
+            </div>
+            <button class="icon-btn" onclick="loadData(true)">↻ Obnovit</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- VIEW 1: ŽEBŘÍČEK -->
+        <section id="view-standings">
+            <div class="segment">
+                <button id="btnCatA" class="active" onclick="setStandingsCat('A')">Žáci (A)</button>
+                <button id="btnCatB" onclick="setStandingsCat('B')">Dorost (B)</button>
+            </div>
+
+            <div class="card">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Hráč</th>
+                                <th class="num">Záp.</th>
+                                <th class="num">Sety</th>
+                                <th class="num">Gamy</th>
+                                <th class="num">Body</th>
+                            </tr>
+                        </thead>
+                        <tbody id="standingsBody">
+                            <tr>
+                                <td colspan="6" class="status-bar">Načítám žebříček…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="subtitle" style="padding: 0 4px;">
+                Tip: Kliknutím na hráče zobrazíš všechny jeho zápasy. Bodování: výhra 2 b., prohra 1 b.
+            </div>
+        </section>
+
+        <!-- VIEW 2: ROZPIS & VÝSLEDKY -->
+        <section id="view-schedule" class="hidden">
+            <div class="filters">
+                <button class="chip active" data-cat="ALL" onclick="setFilterCat('ALL')">Vše</button>
+                <button class="chip" data-cat="A" onclick="setFilterCat('A')">Žáci (A)</button>
+                <button class="chip" data-cat="B" onclick="setFilterCat('B')">Dorost (B)</button>
+            </div>
+            <div class="filters">
+                <button class="chip active" data-status="UPCOMING"
+                    onclick="setFilterStatus('UPCOMING')">Neodehrané</button>
+                <button class="chip" data-status="PLAYED" onclick="setFilterStatus('PLAYED')">Odehrané</button>
+                <button class="chip" data-status="ALL" onclick="setFilterStatus('ALL')">Všechny</button>
+                <select id="playerFilter" onchange="renderSchedule()" style="flex:1; min-width:150px;">
+                    <option value="">Všichni hráči</option>
+                </select>
+            </div>
+
+            <div id="scheduleContainer"></div>
+        </section>
+
+        <!-- VIEW 3: PŘIDAT ZÁPAS / DOHRÁVKU -->
+        <section id="view-admin" class="hidden">
+            <div class="card" style="padding: 16px;">
+                <h2 style="margin:0 0 12px; font-size:16px;">Přidat nový zápas / dohrávku</h2>
+                <div class="field">
+                    <label>Kategorie</label>
+                    <select id="addCat" onchange="populateAddPlayers()">
+                        <option value="A">Žáci (A)</option>
+                        <option value="B">Dorost (B)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Datum</label>
+                    <input type="date" id="addDatum" />
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="field">
+                        <label>Čas</label>
+                        <select id="addCas">
+                            <option value="12:00 - 13:30">12:00 - 13:30</option>
+                            <option value="13:30 - 15:00">13:30 - 15:00</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Kurt</label>
+                        <select id="addKurt">
+                            <option value="Kurt 1">Kurt 1</option>
+                            <option value="Kurt 2">Kurt 2</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Hráč 1</label>
+                    <select id="addH1"></select>
+                </div>
+                <div class="field">
+                    <label>Hráč 2</label>
+                    <select id="addH2"></select>
+                </div>
+                <div class="field">
+                    <label>Výsledek (volitelné, např. 6:4 6:2)</label>
+                    <input type="text" id="addScore" placeholder="Nech prázdné pro plánovaný zápas" />
+                </div>
+                <div class="field">
+                    <label>Trenérský PIN</label>
+                    <input type="password" id="adminPinInput" inputmode="numeric" placeholder="Zadej PIN" />
+                </div>
+                <button class="icon-btn accent" style="width:100%; padding:12px;" onclick="submitNewMatch()">
+                    Uložit zápas do tabulky
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: ZÁPIS VÝSLEDKU -->
+    <div class="modal-bg" id="scoreModal" onclick="if(event.target===this) closeModal()">
+        <div class="modal">
+            <h2 id="modalTitle">Zapsat výsledek</h2>
+            <div class="subtitle" id="modalMeta" style="margin-bottom:14px;"></div>
+
+            <div class="field">
+                <label>Skóre po setech (např. 6:4 6:2 nebo 6:7 4:1)</label>
+                <input type="text" id="modalScore" placeholder="6:4 6:2" />
+            </div>
+            <div class="field">
+                <label>Trenérský PIN</label>
+                <input type="password" id="modalPin" inputmode="numeric" placeholder="Uloží se v prohlížeči" />
+            </div>
+
+            <div class="modal-actions">
+                <button class="icon-btn" onclick="closeModal()">Zrušit</button>
+                <button class="icon-btn accent" id="modalSaveBtn" onclick="saveMatchResult()">Uložit výsledek</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <nav class="bottom">
+        <button class="active" data-tab="standings" onclick="switchTab('standings')">
+            <span class="ico">🏆</span>Žebříček
+        </button>
+        <button data-tab="schedule" onclick="switchTab('schedule')">
+            <span class="ico">📅</span>Rozpis
+        </button>
+        <button data-tab="admin" onclick="switchTab('admin')">
+            <span class="ico">➕</span>Nový zápas
+        </button>
+    </nav>
+
+    <script>
+        // SEM VLOŽ URL NASAZENÉHO GOOGLE APPS SCRIPTU (Web App)
+        const API_URL = 'https://script.google.com/macros/s/AKfycbxuKirFjoPytNUVxMYsIy34WGDG_cOOzU7-qvexMTtuCL61Fj6jNN67GtkmD_iKyN-riQ/exec';
+
+        let state = {
+            standings: { A: [], B: [] },
+            matches: [],
+            standingsCat: 'A',
+            filterCat: 'ALL',
+            filterStatus: 'UPCOMING',
+            editingMatch: null
+        };
+
+        // Inicializace
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedPin = localStorage.getItem('liga_admin_pin') || '';
+            document.getElementById('adminPinInput').value = savedPin;
+            document.getElementById('modalPin').value = savedPin;
+            loadData(false);
+        });
+
+        async function loadData(showFeedback) {
+            setSyncText('Načítám…');
+            try {
+                const res = await fetch(API_URL, { redirect: 'follow' });
+                const data = await res.json();
+                if (!data.ok) throw new Error(data.error || 'Chyba načítání dat.');
+                applyData(data);
+                if (showFeedback) toast('Data aktualizována');
+            } catch (err) {
+                setSyncText('Chyba připojení');
+                toast('Nepodařilo se načíst data: ' + err.message);
+            }
+        }
+
+        function applyData(data) {
+            state.standings = data.standings || { A: [], B: [] };
+            state.matches = data.matches || [];
+            const t = new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+            setSyncText('Aktualizováno ' + t);
+
+            populatePlayerFilter();
+            populateAddPlayers();
+            renderStandings();
+            renderSchedule();
+        }
+
+        function switchTab(tab) {
+            ['standings', 'schedule', 'admin'].forEach(id => {
+                document.getElementById('view-' + id).classList.toggle('hidden', id !== tab);
+            });
+            document.querySelectorAll('nav.bottom button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+        }
+
+        function setStandingsCat(cat) {
+            state.standingsCat = cat;
+            document.getElementById('btnCatA').classList.toggle('active', cat === 'A');
+            document.getElementById('btnCatB').classList.toggle('active', cat === 'B');
+            renderStandings();
+        }
+
+        function renderStandings() {
+            const rows = state.standings[state.standingsCat] || [];
+            const tbody = document.getElementById('standingsBody');
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="status-bar">Zatím žádná data.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.map((h, i) => {
+                const cls = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
+                return `
+        <tr onclick="jumpToPlayer('${escapeJs(h.jmeno)}', '${state.standingsCat}')">
+          <td><span class="rank-badge ${cls}">${i + 1}</span></td>
+          <td><strong>${escapeHtml(h.jmeno)}</strong></td>
+          <td class="num">${h.zapasy}</td>
+          <td class="num">${h.setyVyhrane}:${h.setyProhrane}</td>
+          <td class="num">${h.gamyVyhrane}:${h.gamyProhrane}</td>
+          <td class="num pts">${h.body}</td>
+        </tr>
+      `;
+            }).join('');
+        }
+
+        function jumpToPlayer(name, cat) {
+            setFilterCat(cat);
+            setFilterStatus('ALL');
+            document.getElementById('playerFilter').value = name;
+            renderSchedule();
+            switchTab('schedule');
+        }
+
+        function setFilterCat(cat) {
+            state.filterCat = cat;
+            document.querySelectorAll('[data-cat]').forEach(b => {
+                b.classList.toggle('active', b.dataset.cat === cat);
+            });
+            renderSchedule();
+        }
+
+        function setFilterStatus(status) {
+            state.filterStatus = status;
+            document.querySelectorAll('[data-status]').forEach(b => {
+                b.classList.toggle('active', b.dataset.status === status);
+            });
+            renderSchedule();
+        }
+
+        function populatePlayerFilter() {
+            const sel = document.getElementById('playerFilter');
+            const prev = sel.value;
+            const names = new Set();
+            state.matches.forEach(m => {
+                if (m.hrac1) names.add(m.hrac1);
+                if (m.hrac2) names.add(m.hrac2);
+            });
+            const sorted = Array.from(names).sort((a, b) => a.localeCompare(b, 'cs'));
+            sel.innerHTML = '<option value="">Všichni hráči</option>' +
+                sorted.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+            sel.value = prev;
+        }
+
+        function populateAddPlayers() {
+            const cat = document.getElementById('addCat').value;
+            const list = (state.standings[cat] || []).map(h => h.jmeno).sort((a, b) => a.localeCompare(b, 'cs'));
+            const opts = list.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+            document.getElementById('addH1').innerHTML = opts;
+            document.getElementById('addH2').innerHTML = opts;
+        }
+
+        function renderSchedule() {
+            const player = document.getElementById('playerFilter').value;
+            const filtered = state.matches.filter(m => {
+                if (state.filterCat !== 'ALL' && m.kategorie !== state.filterCat) return false;
+                const played = Boolean(m.vysledek);
+                if (state.filterStatus === 'UPCOMING' && played) return false;
+                if (state.filterStatus === 'PLAYED' && !played) return false;
+                if (player && m.hrac1 !== player && m.hrac2 !== player) return false;
+                return true;
+            });
+
+            const container = document.getElementById('scheduleContainer');
+            if (!filtered.length) {
+                container.innerHTML = '<div class="card"><div class="status-bar">Žádné zápasy neodpovídají filtru.</div></div>';
+                return;
+            }
+
+            // Seskupení podle data
+            const groups = new Map();
+            filtered.forEach(m => {
+                const key = m.datum || 'Bez data (k naplánování)';
+                if (!groups.has(key)) groups.set(key, []);
+                groups.get(key).push(m);
+            });
+
+            const today = new Date().toISOString().slice(0, 10);
+            let html = '';
+
+            for (const [dateKey, items] of groups.entries()) {
+                const isUpcoming = /^\d{4}-\d{2}-\d{2}$/.test(dateKey) && dateKey >= today;
+                html += `<div class="card">`;
+                html += `<div class="date-header ${isUpcoming ? 'upcoming' : ''}">
+        <span>${formatDateCz(dateKey)}</span>
+        <span class="subtitle">${items.length} záp.</span>
+      </div>`;
+
+                items.forEach(m => {
+                    const win = detectWinner(m.vysledek);
+                    const h1Cls = win === 1 ? 'winner' : '';
+                    const h2Cls = win === 2 ? 'winner' : '';
+                    const scoreHtml = m.vysledek
+                        ? `<div class="score-pill">${escapeHtml(m.vysledek)}</div>`
+                        : `<div class="score-pill empty">Zapsat</div>`;
+
+                    html += `
+          <div class="match-row" onclick="openScoreModal(${m.row})">
+            <div>
+              <div class="match-meta">
+                <span class="tag tag-${m.kategorie}">${m.kategorie === 'A' ? 'Žáci A' : 'Dorost B'}</span>
+                <span>${escapeHtml(m.cas)}</span>
+                <span>•</span>
+                <span>${escapeHtml(m.kurt)}</span>
+              </div>
+              <div class="players">
+                <span class="${h1Cls}">${escapeHtml(m.hrac1 || '—')}</span>
+                <span class="vs">vs</span>
+                <span class="${h2Cls}">${escapeHtml(m.hrac2 || '—')}</span>
+              </div>
+            </div>
+            ${scoreHtml}
+          </div>
+        `;
+                });
+
+                html += `</div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function openScoreModal(rowNum) {
+            const m = state.matches.find(x => x.row === rowNum);
+            if (!m) return;
+            state.editingMatch = m;
+            document.getElementById('modalTitle').textContent = `${m.hrac1} vs ${m.hrac2}`;
+            document.getElementById('modalMeta').textContent = `${formatDateCz(m.datum)} • ${m.cas} • ${m.kurt}`;
+            document.getElementById('modalScore').value = m.vysledek || '';
+            document.getElementById('scoreModal').classList.add('open');
+            setTimeout(() => document.getElementById('modalScore').focus(), 50);
+        }
+
+        function closeModal() {
+            document.getElementById('scoreModal').classList.remove('open');
+            state.editingMatch = null;
+        }
+
+        async function saveMatchResult() {
+            if (!state.editingMatch) return;
+            const score = document.getElementById('modalScore').value.trim();
+            const pin = document.getElementById('modalPin').value.trim();
+            if (!pin) return toast('Zadej trenérský PIN.');
+
+            localStorage.setItem('liga_admin_pin', pin);
+            document.getElementById('adminPinInput').value = pin;
+
+            const btn = document.getElementById('modalSaveBtn');
+            btn.disabled = true;
+            btn.textContent = 'Ukládám…';
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'saveResult',
+                        row: state.editingMatch.row,
+                        score: score,
+                        pin: pin
+                    })
+                });
+                const data = await res.json();
+                if (!data.ok) throw new Error(data.error || 'Chyba ukládání.');
+                applyData(data);
+                closeModal();
+                toast('Výsledek uložen');
+            } catch (err) {
+                toast(err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Uložit výsledek';
+            }
+        }
+
+        async function submitNewMatch() {
+            const pin = document.getElementById('adminPinInput').value.trim();
+            if (!pin) return toast('Zadej trenérský PIN.');
+            localStorage.setItem('liga_admin_pin', pin);
+            document.getElementById('modalPin').value = pin;
+
+            const payload = {
+                action: 'addMatch',
+                pin,
+                datum: document.getElementById('addDatum').value,
+                cas: document.getElementById('addCas').value,
+                kurt: document.getElementById('addKurt').value,
+                kategorie: document.getElementById('addCat').value,
+                hrac1: document.getElementById('addH1').value,
+                hrac2: document.getElementById('addH2').value,
+                vysledek: document.getElementById('addScore').value.trim()
+            };
+
+            if (payload.hrac1 === payload.hrac2) return toast('Vyber dva různé hráče.');
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!data.ok) throw new Error(data.error || 'Chyba při přidávání.');
+                applyData(data);
+                document.getElementById('addScore').value = '';
+                toast('Zápas přidán do rozpisu');
+                switchTab('schedule');
+            } catch (err) {
+                toast(err.message);
+            }
+        }
+
+        function detectWinner(score) {
+            if (!score) return 0;
+            let s1 = 0, s2 = 0;
+            score.trim().split(/[\s,;]+/).forEach(p => {
+                const m = p.match(/^(\d+)[:\-](\d+)$/);
+                if (!m) return;
+                const a = +m[1], b = +m[2];
+                if (a > b) s1++;
+                else if (b > a) s2++;
+            });
+            if (s1 > s2) return 1;
+            if (s2 > s1) return 2;
+            return 0;
+        }
+
+        function formatDateCz(iso) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+            const [y, m, d] = iso.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return dt.toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' });
+        }
+
+        function setSyncText(msg) {
+            document.getElementById('syncInfo').textContent = msg;
+        }
+
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        function escapeJs(s) {
+            return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+    </script>
+</body>
+
+</html>
