@@ -688,6 +688,23 @@
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
             white-space: nowrap;
         }
+        .archive-toggle-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px dashed #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+}
+
+.archive-toggle-btn:active {
+    background: #e2e8f0;
+}
     </style>
 </head>
 
@@ -1059,6 +1076,7 @@
         let spools = JSON.parse(localStorage.getItem("vyplety_spools") || "[]");
         let currentFilter = "Vše";
         let selectedPlayer = "";
+        let showArchived = false;
         let editingId = null;
         let activeQrRecord = null;
 
@@ -1844,11 +1862,25 @@
         }
 
         function setFilter(filter, btn) {
-            currentFilter = filter;
-            document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
-            btn.classList.add("active");
-            renderRecords();
-        }
+    currentFilter = filter;
+    showArchived = false;
+    document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    renderRecords();
+}
+
+function isActiveRecord(r, currentMonth) {
+    const isUnresolved =
+        r.workStatus === "K vypletení" ||
+        r.status !== "Zaplaceno";
+    const isCurrentOrFutureMonth = Boolean(r.date && r.date.slice(0, 7) >= currentMonth);
+    return isUnresolved || isCurrentOrFutureMonth;
+}
+
+function toggleArchive(show) {
+    showArchived = show;
+    renderRecords();
+}
 
         function buildMessage(r) {
             const cfg = getConfig();
@@ -1881,37 +1913,49 @@
         }
 
         function renderRecords() {
-            const qCount = records.filter(r => r.workStatus === "K vypletení").length;
-            document.getElementById("queue-count").textContent = qCount > 0 ? `(${qCount})` : "";
+    const qCount = records.filter(r => r.workStatus === "K vypletení").length;
+    document.getElementById("queue-count").textContent = qCount > 0 ? `(${qCount})` : "";
 
-            const query = document.getElementById("search-input").value.trim().toLowerCase();
-            const filtered = records.filter(r => {
-                if (selectedPlayer && r.name.toLowerCase() !== selectedPlayer.toLowerCase()) return false;
-                if (currentFilter === "K vypletení") {
-                    if (r.workStatus !== "K vypletení") return false;
-                } else if (currentFilter !== "Vše") {
-                    if (r.status !== currentFilter) return false;
-                }
-                if (query) {
-                    const hay = `${r.name} ${r.stringType} ${r.note || ""}`.toLowerCase();
-                    if (!hay.includes(query)) return false;
-                }
-                return true;
-            });
+    const query = document.getElementById("search-input").value.trim().toLowerCase();
+    const filtered = records.filter(r => {
+        if (selectedPlayer && r.name.toLowerCase() !== selectedPlayer.toLowerCase()) return false;
+        if (currentFilter === "K vypletení") {
+            if (r.workStatus !== "K vypletení") return false;
+        } else if (currentFilter !== "Vše") {
+            if (r.status !== currentFilter) return false;
+        }
+        if (query) {
+            const hay = `${r.name} ${r.stringType} ${r.note || ""}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+        }
+        return true;
+    });
 
-            const list = document.getElementById("records-list");
-            if (filtered.length === 0) {
-                list.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px">Žádné záznamy neodpovídají filtru.</div>`;
-                return;
-            }
+    const list = document.getElementById("records-list");
+    if (filtered.length === 0) {
+        list.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px">Žádné záznamy neodpovídají filtru.</div>`;
+        return;
+    }
 
-            list.innerHTML = filtered.map(r => {
-                const badgeClass = r.status === "Zaplaceno" ? "badge-paid" : (r.status === "U táty" ? "badge-dad" : "badge-unpaid");
-                const isQueue = r.workStatus === "K vypletení";
-                const waUrl = `https://wa.me/?text=${encodeURIComponent(buildMessage(r))}`;
-                const displayDate = formatDate(r.date);
+    const currentMonth = todayLocalISO().slice(0, 7);
+    const shouldHideArchive = !query && !selectedPlayer;
 
-                return `
+    const activeItems = [];
+    const archivedItems = [];
+    filtered.forEach(r => {
+        if (isActiveRecord(r, currentMonth)) activeItems.push(r);
+        else archivedItems.push(r);
+    });
+
+    const toDisplay = (shouldHideArchive && !showArchived) ? activeItems : filtered;
+
+    const cardsHtml = toDisplay.map(r => {
+        const badgeClass = r.status === "Zaplaceno" ? "badge-paid" : (r.status === "U táty" ? "badge-dad" : "badge-unpaid");
+        const isQueue = r.workStatus === "K vypletení";
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(buildMessage(r))}`;
+        const displayDate = formatDate(r.date);
+
+        return `
         <div class="record-item ${isQueue ? 'is-queue' : ''}">
           <div class="record-top">
             <div>
@@ -1948,11 +1992,24 @@
           </div>
         </div>
       `;
-            }).join("");
-        }
+    }).join("");
 
-        refreshAllViews();
-        loadData(false);
+    let emptyActiveNote = "";
+    if (toDisplay.length === 0 && archivedItems.length > 0) {
+        emptyActiveNote = `<div style="text-align:center;color:var(--muted);padding:18px 12px 8px">V aktuálním měsíci ani mezi nevyřízenými zatím nic není.</div>`;
+    }
+
+    let archiveBtn = "";
+    if (shouldHideArchive && archivedItems.length > 0) {
+        if (!showArchived) {
+            archiveBtn = `<button type="button" class="archive-toggle-btn" onclick="toggleArchive(true)">📂 Zobrazit starší vyřízené (${archivedItems.length} ${racketWord(archivedItems.length)})</button>`;
+        } else {
+            archiveBtn = `<button type="button" class="archive-toggle-btn" onclick="toggleArchive(false)">▲ Skrýt starší vyřízené (${archivedItems.length})</button>`;
+        }
+    }
+
+    list.innerHTML = emptyActiveNote + cardsHtml + archiveBtn;
+}
     </script>
 </body>
 
