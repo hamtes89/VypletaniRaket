@@ -1,4 +1,4 @@
-const CACHE_NAME = "vyplety-v6";
+const CACHE_NAME = "vyplety-v7";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", event => {
